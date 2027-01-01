@@ -3423,5 +3423,215 @@
 
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
+<!-- ==================== FAZERCARDS AUTO-ORDER PATCH ==================== -->
+<script>
+    function openPurchaseModal(productId) {
+        const p = state.products.find(x => x.id === productId);
+        if (!p || !state.merchant) return;
+        const price = computePrice(p, state.merchant.plan || 'free');
+        const bal = Number(state.merchant.wallet_balance || 0);
+        const rem = Number((bal - price).toFixed(2));
+        const enough = bal >= price;
+        const isFazer = p.supplier === 'fazercards';
+        const topupFields = (isFazer && p.supplier_meta?.kind === 'topup' && Array.isArray(p.supplier_meta?.fields))
+            ? p.supplier_meta.fields
+            : [];
+
+        document.getElementById('pm-product-name').textContent = p.name;
+        document.getElementById('pm-delivery-badge').innerHTML = (p.delivery_type === 'instant' || isFazer)
+            ? `${icon('zap', 'w-3.5 h-3.5 text-emeraldAccent')}<span>${topupFields.length ? 'شحن آلي مباشر للحساب' : 'تسليم فوري تلقائي'}</span>`
+            : `${icon('clock', 'w-3.5 h-3.5 text-goldLight')}<span>تنفيذ سريع عبر الإدارة</span>`;
+        document.getElementById('pm-unit-price').textContent = `${price.toFixed(2)} ر.س`;
+        document.getElementById('pm-current-balance').textContent = `${bal.toFixed(2)} ر.س`;
+
+        const remEl = document.getElementById('pm-remaining-balance');
+        remEl.textContent = enough ? `${rem.toFixed(2)} ر.س` : 'الرصيد غير كافٍ';
+        remEl.className = enough ? 'font-bold text-emeraldAccent' : 'font-bold text-red-400';
+
+        const fieldsHtml = topupFields.length ? `
+            <div id="pm-topup-fields" class="space-y-2.5 p-3.5 rounded-2xl bg-obsidian/90 border border-gold/20">
+                <div class="text-[11px] font-bold text-goldLight">بيانات الحساب المطلوبة للشحن:</div>
+                ${topupFields.map(f => {
+                    const key = escapeHtml(f.key || f.code || 'player_id');
+                    const label = escapeHtml(f.label || f.name || key);
+                    if (f.type === 'select' && Array.isArray(f.options) && f.options.length) {
+                        return `
+                            <div>
+                                <label class="block text-[11px] text-sage mb-1">${label}</label>
+                                <select data-topup-key="${key}" class="pm-topup-input w-full px-3 py-2 rounded-xl bg-emeraldDeep border border-gold/20 text-xs text-ink focus:border-gold focus:outline-none">
+                                    ${f.options.map(opt => {
+                                        const val = typeof opt === 'object' ? (opt.value ?? opt.id ?? opt.name) : opt;
+                                        const txt = typeof opt === 'object' ? (opt.label ?? opt.name ?? val) : opt;
+                                        return `<option value="${escapeHtml(val)}">${escapeHtml(txt)}</option>`;
+                                    }).join('')}
+                                </select>
+                            </div>`;
+                    }
+                    return `
+                        <div>
+                            <label class="block text-[11px] text-sage mb-1">${label}</label>
+                            <input type="text" dir="ltr" data-topup-key="${key}" required placeholder="${label}" class="pm-topup-input w-full px-3 py-2 rounded-xl bg-emeraldDeep border border-gold/20 text-xs text-ink font-monoCode text-left focus:border-gold focus:outline-none">
+                        </div>`;
+                }).join('')}
+            </div>
+        ` : '';
+
+        document.getElementById('pm-actions').innerHTML = enough ? `
+            ${fieldsHtml}
+            <button id="pm-confirm-btn" onclick="executeSecurePurchase(${p.id})" class="w-full py-3.5 rounded-xl btn-gold text-xs cursor-pointer flex items-center justify-center gap-2">
+                <span>تأكيد الشراء وخصم ${price.toFixed(2)} ر.س</span>
+            </button>
+            <button onclick="closeModal('purchase-modal')" class="w-full py-2.5 rounded-xl text-xs text-sage hover:text-ink cursor-pointer">إلغاء</button>
+        ` : `
+            <button onclick="closeModal('purchase-modal'); switchDashTab('wallet');" class="w-full py-3.5 rounded-xl btn-gold text-xs cursor-pointer">شحن المحفظة الآن</button>
+            <button onclick="closeModal('purchase-modal')" class="w-full py-2.5 rounded-xl text-xs text-sage hover:text-ink cursor-pointer">إغلاق</button>
+        `;
+        document.getElementById('purchase-modal').classList.remove('hidden');
+    }
+
+    async function executeSecurePurchase(productId) {
+        const p = state.products.find(x => x.id === productId);
+        const btn = document.getElementById('pm-confirm-btn');
+        const isFazer = p?.supplier === 'fazercards';
+
+        const fields = {};
+        const inputs = document.querySelectorAll('.pm-topup-input');
+        for (const inp of inputs) {
+            const k = inp.getAttribute('data-topup-key');
+            const v = (inp.value || '').trim();
+            if (!v) return showToast('يرجى تعبئة جميع بيانات الحساب المطلوبة قبل الشراء', 'error');
+            fields[k] = v;
+        }
+
+        setButtonLoading(btn, true, isFazer ? 'جاري السحب الفوري من المورد...' : 'جاري تنفيذ الطلب...');
+        try {
+            let orderId = '';
+            let deliveredCode = null;
+
+            if (isFazer) {
+                const { data, error } = await sb.functions.invoke('fazercards-order', {
+                    body: { action: 'buy', product_id: productId, fields }
+                });
+                if (error) {
+                    let msg = error.message || 'تعذر إتمام الطلب';
+                    try {
+                        if (error.context && typeof error.context.json === 'function') {
+                            const j = await error.context.json();
+                            if (j?.error) msg = j.error;
+                        }
+                    } catch {}
+                    throw new Error(msg);
+                }
+                if (!data?.ok) throw new Error(data?.error || 'تعذر تنفيذ الطلب');
+                orderId = data.order_id || '';
+                deliveredCode = data.delivered_code || null;
+            } else {
+                const { data, error } = await sb.rpc('purchase_product', { p_product_id: productId });
+                if (error) throw error;
+                orderId = data?.order_id || '';
+                deliveredCode = data?.delivered_code || null;
+            }
+
+            closeModal('purchase-modal');
+            await refreshAllData(true);
+
+            document.getElementById('code-modal-product').textContent = p?.name || 'المنتج';
+            document.getElementById('code-modal-order-id').textContent = `#${orderId}`;
+
+            if (deliveredCode) {
+                document.getElementById('code-modal-title').textContent = 'تم التسليم الفوري بنجاح';
+                document.getElementById('code-modal-box').classList.remove('hidden');
+                document.getElementById('code-modal-value').textContent = deliveredCode;
+                document.getElementById('code-modal-copy-btn').classList.remove('hidden');
+            } else {
+                document.getElementById('code-modal-title').textContent = isFazer
+                    ? 'تم إرسال الطلب للمورد (قيد المعالجة الآلية)'
+                    : 'تم استلام طلبك (قيد التجهيز السريع)';
+                document.getElementById('code-modal-box').classList.add('hidden');
+                document.getElementById('code-modal-copy-btn').classList.add('hidden');
+            }
+            document.getElementById('code-modal').classList.remove('hidden');
+        } catch (err) {
+            console.error(err);
+            await refreshAllData(true);
+            showToast(translateError(err), 'error');
+        } finally {
+            setButtonLoading(btn, false, 'تأكيد الشراء');
+        }
+    }
+
+    async function checkSupplierOrderStatus(orderId, btn) {
+        setButtonLoading(btn, true, 'فحص...');
+        try {
+            const { data, error } = await sb.functions.invoke('fazercards-order', {
+                body: { action: 'check_status', order_id: orderId }
+            });
+            if (error) throw error;
+            if (data?.status === 'completed') {
+                showToast(`تم استلام كود الطلب #${orderId} بنجاح`, 'success');
+            } else if (data?.status === 'refunded') {
+                showToast(data.message || 'تم إرجاع المبلغ لمحفظتك تلقائياً', 'info');
+            } else {
+                showToast(data?.message || 'الطلب ما زال قيد المعالجة لدى المورد', 'info');
+            }
+            await refreshAllData(true);
+        } catch (err) {
+            showToast(translateError(err), 'error');
+        } finally {
+            setButtonLoading(btn, false, 'تحديث الحالة');
+        }
+    }
+
+    function renderOrders() {
+        const list = document.getElementById('orders-list');
+        const filtered = state.orders.filter(o => state.orderFilter === 'all' || o.status === state.orderFilter);
+        if (filtered.length === 0) {
+            list.innerHTML = `<div class="py-10 text-center text-xs text-sage">لا توجد طلبات مطابقة حالياً.</div>`;
+            return;
+        }
+        list.innerHTML = filtered.map(o => {
+            const stMap = {
+                completed: { t: 'مكتمل', i: 'checkCircle', c: 'text-emeraldAccent border-emeraldAccent/25 bg-emeraldAccent/10' },
+                pending: { t: 'قيد التجهيز', i: 'clock', c: 'text-goldLight border-gold/30 bg-gold/10' },
+                refunded: { t: 'مسترجع', i: 'xCircle', c: 'text-red-400 border-red-400/25 bg-red-500/10' }
+            };
+            const st = stMap[o.status] || stMap.pending;
+            const canReorder = state.products.some(p => p.id === o.product_id);
+            return `
+                <div class="p-4 rounded-2xl bg-obsidian/90 border border-gold/12 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-monoCode text-xs text-goldLight tabular-nums">#${o.id}</span>
+                                <span class="text-sm font-bold text-ink">${escapeHtml(o.products?.name || 'منتج')}</span>
+                                <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border ${st.c}">${icon(st.i, 'w-3 h-3')}<span>${st.t}</span></span>
+                            </div>
+                            <div class="text-[11px] text-sage tabular-nums">${Number(o.unit_price).toFixed(2)} ر.س • ${formatDate(o.created_at)}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            ${o.status === 'pending' && o.supplier === 'fazercards' ? `<button onclick="checkSupplierOrderStatus(${o.id}, this)" class="px-3 py-1.5 rounded-lg border border-emeraldAccent/35 bg-emeraldAccent/10 text-xs text-emeraldAccent inline-flex items-center gap-1 cursor-pointer">${icon('refresh', 'w-3.5 h-3.5')}<span>تحديث الحالة</span></button>` : ''}
+                            ${canReorder ? `<button onclick="openPurchaseModal(${o.product_id})" class="px-3 py-1.5 rounded-lg border border-gold/30 bg-gold/10 text-xs text-goldLight inline-flex items-center gap-1 cursor-pointer">${icon('repeat', 'w-3.5 h-3.5')}<span>إعادة الطلب</span></button>` : ''}
+                            <button onclick="openInvoiceModal(${o.id})" class="px-3 py-1.5 rounded-lg border border-gold/20 hover:border-gold text-xs text-sage hover:text-goldLight inline-flex items-center gap-1 cursor-pointer">
+                                ${icon('receipt', 'w-3.5 h-3.5')}
+                                <span>الفاتورة</span>
+                            </button>
+                            <button onclick="openSupportWhatsApp('مرحباً، أستفسر عن الطلب رقم #${o.id}')" class="px-3 py-1.5 rounded-lg border border-emeraldAccent/25 text-xs text-emeraldAccent inline-flex items-center gap-1 cursor-pointer">
+                                ${icon('headphones', 'w-3.5 h-3.5')}
+                                <span>الدعم</span>
+                            </button>
+                        </div>
+                    </div>
+                    ${o.delivered_code ? `
+                        <div class="flex items-center justify-between gap-2.5 bg-emeraldDeep px-3.5 py-2.5 rounded-xl border border-gold/20">
+                            <code dir="ltr" class="font-monoCode text-xs text-goldBright tabular-nums break-all">${escapeHtml(o.delivered_code)}</code>
+                            <button data-code="${escapeHtml(o.delivered_code)}" onclick="copyField(this.dataset.code, this, 'تم نسخ الكود')" class="shrink-0 px-3 py-1.5 rounded-lg btn-gold text-[11px] cursor-pointer inline-flex items-center gap-1">${icon('copy', 'w-3 h-3')}<span>نسخ</span></button>
+                        </div>
+                    ` : `<div class="text-xs text-sage">${o.supplier === 'fazercards' ? 'جاري المعالجة الآلية من المورد — اضغط تحديث الحالة...' : 'بانتظار التسليم من الإدارة...'}</div>`}
+                </div>
+            `;
+        }).join('');
+    }
+</script>
+<!-- ================== END FAZERCARDS AUTO-ORDER PATCH ================== -->
 </body>
 </html>
