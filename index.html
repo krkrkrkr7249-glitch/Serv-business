@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-serv-theme="royal">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#04140e">
+    <meta name="theme-color" content="#03110c">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="SERV Business">
@@ -14,10 +14,10 @@
     <link id="dynamic-apple-icon" rel="apple-touch-icon" href="">
     <link id="dynamic-manifest" rel="manifest" href="">
 
-    <!-- Google Fonts: IBM Plex Sans Arabic + Cinzel + JetBrains Mono -->
+    <!-- Google Fonts: Tajawal + IBM Plex Sans Arabic + Cinzel + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -26,21 +26,21 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        arabic: ['IBM Plex Sans Arabic', 'sans-serif'],
+                        arabic: ['Tajawal', 'IBM Plex Sans Arabic', 'sans-serif'],
                         serifBrand: ['Cinzel', 'serif'],
                         monoCode: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        obsidian: '#04140e',
+                        obsidian: '#03110c',
                         emeraldDeep: '#051e15',
-                        emeraldCard: '#08241a',
-                        emeraldSoft: '#0c2f22',
+                        emeraldCard: '#08261b',
+                        emeraldSoft: '#0d3527',
                         gold: '#d4af37',
                         goldLight: '#e8c973',
                         goldBright: '#f0c455',
                         emeraldAccent: '#10b981',
                         ink: '#f5f7f6',
-                        sage: '#8da69b',
+                        sage: '#94ada2',
                     }
                 }
             }
@@ -54,97 +54,170 @@
         :root {
             --safe-top: env(safe-area-inset-top, 0px);
             --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --sv-bg: #03110c;
+            --sv-g1: rgba(16, 185, 129, 0.22);
+            --sv-g2: rgba(240, 196, 85, 0.16);
+            --sv-g3: rgba(6, 95, 70, 0.28);
+            --sv-grid: rgba(255, 255, 255, 0.036);
+        }
+
+        /* Theme 2: Private Banking Navy */
+        html[data-serv-theme="navy"] {
+            --sv-bg: #061021;
+            --sv-g1: rgba(37, 99, 235, 0.24);
+            --sv-g2: rgba(240, 196, 85, 0.15);
+            --sv-g3: rgba(14, 116, 144, 0.24);
+            --sv-grid: rgba(148, 163, 184, 0.045);
+        }
+
+        /* Theme 3: Executive Slate */
+        html[data-serv-theme="slate"] {
+            --sv-bg: #0b111d;
+            --sv-g1: rgba(16, 185, 129, 0.16);
+            --sv-g2: rgba(245, 158, 11, 0.12);
+            --sv-g3: rgba(71, 85, 105, 0.26);
+            --sv-grid: rgba(255, 255, 255, 0.032);
+        }
+
+        /* Theme 4: Fintech Pearl Light Mode */
+        html[data-serv-theme="light"] {
+            --sv-bg: #f4f7f6;
+            --sv-g1: rgba(16, 185, 129, 0.11);
+            --sv-g2: rgba(212, 175, 55, 0.14);
+            --sv-g3: rgba(15, 118, 110, 0.07);
+            --sv-grid: rgba(15, 23, 42, 0.045);
         }
 
         html {
             scroll-behavior: smooth;
-            background-color: #04140e;
+            background-color: var(--sv-bg);
+            transition: background-color 0.35s ease;
         }
 
         body {
-            font-family: 'IBM Plex Sans Arabic', sans-serif;
-            background-color: #04140e;
+            font-family: 'Tajawal', 'IBM Plex Sans Arabic', sans-serif;
+            background-color: var(--sv-bg);
             color: #f5f7f6;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.35s ease, color 0.25s ease;
         }
 
-        /* Subtle Ambient Emerald-Gold Radial Aura */
-        .ambient-aura {
+        /* Dynamic Fintech Ambient Mesh + Architectural Grid */
+        .ambient-stage {
             position: fixed;
             inset: 0;
             z-index: 0;
             pointer-events: none;
+            overflow: hidden;
             background:
-                radial-gradient(ellipse 68% 45% at 50% -8%, rgba(16, 185, 129, 0.14), transparent 70%),
-                radial-gradient(ellipse 46% 36% at 88% 12%, rgba(212, 175, 55, 0.09), transparent 65%),
-                radial-gradient(ellipse 52% 40% at 12% 88%, rgba(16, 185, 129, 0.09), transparent 70%),
-                linear-gradient(180deg, #04140e 0%, #051e15 52%, #04140e 100%);
-            animation: auraPulse 14s ease-in-out infinite alternate;
+                radial-gradient(760px 460px at 88% -8%, var(--sv-g2), transparent 65%),
+                radial-gradient(680px 540px at 8% 16%, var(--sv-g1), transparent 68%),
+                radial-gradient(820px 520px at 50% 108%, var(--sv-g3), transparent 72%),
+                linear-gradient(180deg, var(--sv-bg) 0%, var(--sv-bg) 100%);
         }
-        @keyframes auraPulse {
-            0% { opacity: 0.92; }
-            100% { opacity: 1; }
+        .ambient-stage::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, var(--sv-grid) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--sv-grid) 1px, transparent 1px);
+            background-size: 38px 38px;
+            mask-image: radial-gradient(ellipse 90% 74% at 50% 24%, #000 32%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 90% 74% at 50% 24%, #000 32%, transparent 100%);
+        }
+        .ambient-orb {
+            position: absolute;
+            border-radius: 999px;
+            filter: blur(85px);
+            opacity: 0.48;
+            animation: orbDrift 16s ease-in-out infinite alternate;
+        }
+        .ambient-orb-1 { width: 320px; height: 320px; top: -80px; right: -60px; background: var(--sv-g2); }
+        .ambient-orb-2 { width: 360px; height: 360px; bottom: 8%; left: -100px; background: var(--sv-g1); animation-delay: -7s; }
+        @keyframes orbDrift {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(24px, 28px, 0) scale(1.1); }
         }
 
-        #app-root {
+        #app-root { position: relative; z-index: 10; }
+
+        /* Institutional Trust Bar */
+        .trust-bar {
             position: relative;
-            z-index: 10;
+            z-index: 45;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(212, 175, 55, 0.12), rgba(16, 185, 129, 0.10));
+            border-bottom: 1px solid rgba(212, 175, 55, 0.20);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding-top: var(--safe-top);
+        }
+        .live-dot {
+            width: 7px; height: 7px; border-radius: 999px;
+            background: #10b981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+            animation: livePulse 2s infinite;
+        }
+        .live-dot.offline { background: #ef4444; animation: none; }
+        @keyframes livePulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
         }
 
-        /* Quiet Luxury Glass Surfaces */
+        /* Luxury Glass Surfaces */
         .lux-card {
-            background: linear-gradient(180deg, rgba(12, 47, 34, 0.62) 0%, rgba(5, 30, 21, 0.82) 100%);
-            border: 1px solid rgba(212, 175, 55, 0.16);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 30px rgba(0, 0, 0, 0.32);
-            backdrop-filter: blur(18px) saturate(140%);
-            -webkit-backdrop-filter: blur(18px) saturate(140%);
-            transition: border-color 0.25s ease, transform 0.18s ease;
+            background: linear-gradient(180deg, rgba(12, 47, 34, 0.68) 0%, rgba(5, 28, 20, 0.86) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.34);
+            backdrop-filter: blur(18px) saturate(145%);
+            -webkit-backdrop-filter: blur(18px) saturate(145%);
+            transition: border-color 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
         }
         .lux-card:hover {
-            border-color: rgba(212, 175, 55, 0.3);
+            border-color: rgba(240, 196, 85, 0.36);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 36px rgba(0, 0, 0, 0.42);
         }
 
         .lux-elevated {
-            background: linear-gradient(180deg, rgba(12, 47, 34, 0.88) 0%, rgba(5, 30, 21, 0.96) 100%);
-            border: 1px solid rgba(212, 175, 55, 0.34);
-            box-shadow: inset 0 1px 0 rgba(232, 201, 115, 0.14), 0 24px 54px rgba(0, 0, 0, 0.56);
-            backdrop-filter: blur(22px) saturate(160%);
-            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            background: linear-gradient(180deg, rgba(13, 52, 38, 0.92) 0%, rgba(5, 26, 18, 0.97) 100%);
+            border: 1px solid rgba(240, 196, 85, 0.38);
+            box-shadow: inset 0 1px 0 rgba(240, 196, 85, 0.16), 0 24px 58px rgba(0, 0, 0, 0.58);
+            backdrop-filter: blur(24px) saturate(165%);
+            -webkit-backdrop-filter: blur(24px) saturate(165%);
         }
 
         .frosted-header {
-            background: rgba(4, 20, 14, 0.82);
-            border-bottom: 1px solid rgba(212, 175, 55, 0.14);
-            backdrop-filter: blur(22px) saturate(160%);
-            -webkit-backdrop-filter: blur(22px) saturate(160%);
-            padding-top: var(--safe-top);
+            background: rgba(3, 17, 12, 0.82);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+            backdrop-filter: blur(22px) saturate(165%);
+            -webkit-backdrop-filter: blur(22px) saturate(165%);
         }
 
         .floating-dock {
-            background: rgba(5, 30, 21, 0.88);
-            border: 1px solid rgba(212, 175, 55, 0.24);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(24px) saturate(170%);
-            -webkit-backdrop-filter: blur(24px) saturate(170%);
+            background: rgba(5, 28, 20, 0.90);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            box-shadow: 0 16px 42px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(24px) saturate(175%);
+            -webkit-backdrop-filter: blur(24px) saturate(175%);
         }
 
-        /* Metallic Virtual Merchant Card */
         .metallic-wallet {
             position: relative;
             overflow: hidden;
             background:
-                radial-gradient(circle at 12% 14%, rgba(232, 201, 115, 0.18), transparent 46%),
-                radial-gradient(circle at 88% 86%, rgba(16, 185, 129, 0.18), transparent 50%),
-                linear-gradient(135deg, #0c2f22 0%, #062117 52%, #04140e 100%);
-            border: 1px solid rgba(212, 175, 55, 0.36);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 22px 46px rgba(0, 0, 0, 0.52);
+                radial-gradient(circle at 12% 14%, rgba(240, 196, 85, 0.22), transparent 46%),
+                radial-gradient(circle at 88% 86%, rgba(16, 185, 129, 0.22), transparent 50%),
+                linear-gradient(135deg, #0d3627 0%, #062117 52%, #03110c 100%);
+            border: 1px solid rgba(240, 196, 85, 0.40);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 22px 48px rgba(0, 0, 0, 0.52);
         }
 
         .gold-text {
-            background: linear-gradient(180deg, #fcebb6 0%, #e8c973 50%, #c49a2b 100%);
+            background: linear-gradient(180deg, #fff1c2 0%, #f0c455 52%, #c99a26 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -152,104 +225,179 @@
         .btn-gold {
             position: relative;
             overflow: hidden;
-            background: linear-gradient(135deg, #f3d98b 0%, #e8c973 45%, #d4af37 100%);
-            color: #04140e;
+            background: linear-gradient(135deg, #f6de94 0%, #f0c455 48%, #d4af37 100%);
+            color: #03110c;
             font-weight: 700;
-            box-shadow: 0 8px 22px rgba(212, 175, 55, 0.22);
+            box-shadow: 0 8px 22px rgba(212, 175, 55, 0.24);
             transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
         }
-        .btn-gold:hover {
-            filter: brightness(1.06);
-            box-shadow: 0 10px 26px rgba(212, 175, 55, 0.3);
-        }
-        .btn-gold:active {
-            transform: scale(0.97);
-        }
-
-        .btn-tactile {
-            transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
-        }
-        .btn-tactile:active {
-            transform: scale(0.97);
-        }
+        .btn-gold:hover { filter: brightness(1.06); box-shadow: 0 10px 28px rgba(212, 175, 55, 0.34); }
+        .btn-gold:active { transform: scale(0.97); }
+        .btn-tactile { transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease; }
+        .btn-tactile:active { transform: scale(0.97); }
 
         .logo-frame {
             position: relative;
-            border: 1px solid rgba(212, 175, 55, 0.38);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), 0 0 22px rgba(212, 175, 55, 0.1);
-            background: radial-gradient(circle at 50% 80%, #0c2f22 0%, #04140e 78%);
+            border: 1px solid rgba(240, 196, 85, 0.42);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.46), 0 0 24px rgba(240, 196, 85, 0.12);
+            background: radial-gradient(circle at 50% 80%, #0d3527 0%, #03110c 78%);
             overflow: hidden;
         }
 
-        .gold-divider {
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.28), transparent);
-        }
+        .gold-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.30), transparent); }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
 
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
+        /* Theme Overrides: Navy */
+        html[data-serv-theme="navy"] .lux-card {
+            background: linear-gradient(180deg, rgba(16, 33, 66, 0.74) 0%, rgba(9, 19, 40, 0.90) 100%);
+            border-color: rgba(148, 163, 184, 0.22);
         }
+        html[data-serv-theme="navy"] .lux-elevated {
+            background: linear-gradient(180deg, rgba(20, 40, 78, 0.94) 0%, rgba(8, 17, 36, 0.98) 100%);
+        }
+        html[data-serv-theme="navy"] .frosted-header { background: rgba(6, 16, 33, 0.86); }
+        html[data-serv-theme="navy"] .floating-dock { background: rgba(11, 24, 48, 0.92); }
+        html[data-serv-theme="navy"] .bg-obsidian,
+        html[data-serv-theme="navy"] .bg-obsidian\/90,
+        html[data-serv-theme="navy"] .bg-obsidian\/85,
+        html[data-serv-theme="navy"] .bg-obsidian\/80,
+        html[data-serv-theme="navy"] .bg-obsidian\/70,
+        html[data-serv-theme="navy"] .bg-emeraldCard,
+        html[data-serv-theme="navy"] .bg-emeraldDeep { background-color: rgba(7, 16, 34, 0.90) !important; }
 
-        /* Custom Range Slider */
+        /* Theme Overrides: Slate */
+        html[data-serv-theme="slate"] .lux-card {
+            background: linear-gradient(180deg, rgba(24, 33, 52, 0.78) 0%, rgba(14, 20, 34, 0.92) 100%);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        html[data-serv-theme="slate"] .lux-elevated {
+            background: linear-gradient(180deg, rgba(26, 36, 56, 0.95) 0%, rgba(13, 19, 32, 0.98) 100%);
+        }
+        html[data-serv-theme="slate"] .frosted-header { background: rgba(11, 17, 29, 0.88); }
+        html[data-serv-theme="slate"] .floating-dock { background: rgba(17, 24, 39, 0.94); }
+        html[data-serv-theme="slate"] .bg-obsidian,
+        html[data-serv-theme="slate"] .bg-obsidian\/90,
+        html[data-serv-theme="slate"] .bg-obsidian\/85,
+        html[data-serv-theme="slate"] .bg-obsidian\/80,
+        html[data-serv-theme="slate"] .bg-obsidian\/70,
+        html[data-serv-theme="slate"] .bg-emeraldCard,
+        html[data-serv-theme="slate"] .bg-emeraldDeep { background-color: rgba(13, 19, 31, 0.92) !important; }
+
+        /* Theme Overrides: Fintech Pearl Light Mode */
+        html[data-serv-theme="light"] body { color: #0f172a; }
+        html[data-serv-theme="light"] .trust-bar {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.10), rgba(212, 175, 55, 0.10), rgba(255, 255, 255, 0.92));
+            border-bottom-color: rgba(15, 23, 42, 0.08);
+            color: #0f172a;
+        }
+        html[data-serv-theme="light"] .lux-card {
+            background: rgba(255, 255, 255, 0.90);
+            border-color: rgba(15, 23, 42, 0.09);
+            box-shadow: 0 8px 26px rgba(15, 23, 42, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+        html[data-serv-theme="light"] .lux-card:hover {
+            border-color: rgba(180, 134, 24, 0.42);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.09);
+        }
+        html[data-serv-theme="light"] .lux-elevated {
+            background: rgba(255, 255, 255, 0.98);
+            border-color: rgba(180, 134, 24, 0.34);
+            box-shadow: 0 22px 50px rgba(15, 23, 42, 0.13);
+        }
+        html[data-serv-theme="light"] .frosted-header {
+            background: rgba(255, 255, 255, 0.90);
+            border-bottom-color: rgba(15, 23, 42, 0.08);
+        }
+        html[data-serv-theme="light"] .floating-dock {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(15, 23, 42, 0.11);
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+        }
+        html[data-serv-theme="light"] .text-ink,
+        html[data-serv-theme="light"] .text-ink\/90,
+        html[data-serv-theme="light"] .text-ink\/95 { color: #0f172a !important; }
+        html[data-serv-theme="light"] .text-sage { color: #475569 !important; }
+        html[data-serv-theme="light"] .text-goldLight,
+        html[data-serv-theme="light"] .text-goldBright { color: #9a6b07 !important; }
+        html[data-serv-theme="light"] .gold-text {
+            background: linear-gradient(180deg, #b88412 0%, #8a5e04 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        html[data-serv-theme="light"] .bg-obsidian,
+        html[data-serv-theme="light"] .bg-obsidian\/90,
+        html[data-serv-theme="light"] .bg-obsidian\/85,
+        html[data-serv-theme="light"] .bg-obsidian\/80,
+        html[data-serv-theme="light"] .bg-obsidian\/75,
+        html[data-serv-theme="light"] .bg-obsidian\/70,
+        html[data-serv-theme="light"] .bg-emeraldDeep,
+        html[data-serv-theme="light"] .bg-emeraldCard,
+        html[data-serv-theme="light"] .bg-emeraldSoft {
+            background-color: #f1f5f4 !important;
+            border-color: rgba(15, 23, 42, 0.10) !important;
+        }
+        html[data-serv-theme="light"] input,
+        html[data-serv-theme="light"] select,
+        html[data-serv-theme="light"] textarea {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-color: rgba(15, 23, 42, 0.16) !important;
+        }
+        /* Keep Virtual Bank Card Dark & Metallic in Light Mode */
+        html[data-serv-theme="light"] .metallic-wallet { color: #f8fafc !important; }
+        html[data-serv-theme="light"] .metallic-wallet .text-ink { color: #ffffff !important; }
+        html[data-serv-theme="light"] .metallic-wallet .text-sage { color: #cbd5e1 !important; }
+        html[data-serv-theme="light"] .metallic-wallet .text-goldLight,
+        html[data-serv-theme="light"] .metallic-wallet .text-goldBright { color: #f3d98b !important; }
+        html[data-serv-theme="light"] .metallic-wallet .gold-text {
+            background: linear-gradient(180deg, #fff1c2 0%, #f0c455 55%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        html[data-serv-theme="light"] .metallic-wallet .bg-obsidian\/75 {
+            background-color: rgba(3, 17, 12, 0.72) !important;
+            border-color: rgba(240, 196, 85, 0.35) !important;
+        }
+        html[data-serv-theme="light"] .bg-gold { color: #03110c !important; }
+
+        /* Theme Picker Card Active State */
+        .theme-choice { border: 1px solid rgba(212, 175, 55, 0.20); transition: all 0.18s ease; }
+        .theme-choice.active { border-color: #d4af37 !important; box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.28); }
+
+        /* Range Slider */
         input[type="range"].gold-slider {
-            -webkit-appearance: none;
-            appearance: none;
-            height: 5px;
-            border-radius: 999px;
-            background: rgba(212, 175, 55, 0.22);
-            outline: none;
+            -webkit-appearance: none; appearance: none;
+            height: 6px; border-radius: 999px;
+            background: rgba(212, 175, 55, 0.24); outline: none;
         }
         input[type="range"].gold-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 22px;
-            height: 22px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #fcebb6, #d4af37);
-            border: 2px solid #04140e;
-            box-shadow: 0 2px 12px rgba(212, 175, 55, 0.5);
-            cursor: pointer;
+            -webkit-appearance: none; appearance: none;
+            width: 22px; height: 22px; border-radius: 999px;
+            background: linear-gradient(135deg, #fff1c2, #d4af37);
+            border: 2px solid #03110c;
+            box-shadow: 0 2px 12px rgba(212, 175, 55, 0.5); cursor: pointer;
         }
 
-        /* Animations */
-        .fade-slide {
-            animation: fadeSlide 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        @keyframes fadeSlide {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .sheet-up {
-            animation: sheetUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        @keyframes sheetUp {
-            from { opacity: 0; transform: translateY(26px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        /* Animations & Utilities */
+        .fade-slide { animation: fadeSlide 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .sheet-up { animation: sheetUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes sheetUp { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
 
         .skeleton {
-            background: linear-gradient(90deg, rgba(8, 36, 26, 0.7) 25%, rgba(212, 175, 55, 0.1) 50%, rgba(8, 36, 26, 0.7) 75%);
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.08) 25%, rgba(212, 175, 55, 0.12) 50%, rgba(16, 185, 129, 0.08) 75%);
             background-size: 200% 100%;
             animation: shimmer 1.4s infinite linear;
         }
-        @keyframes shimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
         .spinner {
-            width: 15px;
-            height: 15px;
+            width: 15px; height: 15px;
             border: 2px solid rgba(212, 175, 55, 0.25);
-            border-top-color: currentColor;
-            border-radius: 999px;
-            animation: spin 0.7s linear infinite;
-            display: inline-block;
+            border-top-color: currentColor; border-radius: 999px;
+            animation: spin 0.7s linear infinite; display: inline-block;
         }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -257,27 +405,30 @@
         @media print {
             body * { visibility: hidden; }
             #invoice-print-area, #invoice-print-area * { visibility: visible; }
-            #invoice-print-area { position: fixed; inset: 0; background: #04140e; color: #f5f7f6; padding: 24px; }
+            #invoice-print-area { position: fixed; inset: 0; background: #ffffff; color: #0f172a; padding: 24px; }
         }
     </style>
 </head>
 <body class="min-h-screen selection:bg-gold selection:text-obsidian">
 
-    <!-- Ambient Emerald-Gold Radial Aura -->
-    <div class="ambient-aura" aria-hidden="true"></div>
+    <!-- Dynamic Multi-Layer Fintech Background -->
+    <div class="ambient-stage" aria-hidden="true">
+        <div class="ambient-orb ambient-orb-1"></div>
+        <div class="ambient-orb ambient-orb-2"></div>
+    </div>
 
-    <!-- Hidden Global Logo File Input -->
+    <!-- Hidden Global Logo Upload Input -->
     <input id="global-logo-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleLogoFileSelected(this)">
 
     <!-- Floating Top-Center Toast Stack -->
-    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[130] flex flex-col items-center gap-2 w-[calc(100%-2rem)] max-w-sm pointer-events-none" style="top: calc(0.85rem + var(--safe-top));"></div>
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[140] flex flex-col items-center gap-2 w-[calc(100%-2rem)] max-w-sm pointer-events-none" style="top: calc(0.85rem + var(--safe-top));"></div>
 
     <!-- ========================================================= -->
     <!-- MODALS & SHEETS                                           -->
     <!-- ========================================================= -->
 
     <!-- 1. Auth Modal (Login / Signup) -->
-    <div id="auth-modal" onclick="closeModalOnBackdrop(event, 'auth-modal')" class="hidden fixed inset-0 z-[90] flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-sm">
+    <div id="auth-modal" onclick="closeModalOnBackdrop(event, 'auth-modal')" class="hidden fixed inset-0 z-[95] flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-sm">
         <div class="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl lux-elevated p-6 sm:p-8 sheet-up relative max-h-[92vh] overflow-y-auto">
             <div class="w-10 h-1 rounded-full bg-gold/25 mx-auto mb-5 sm:hidden"></div>
             <button onclick="closeModal('auth-modal')" class="absolute top-5 left-5 w-8 h-8 rounded-full bg-obsidian/80 border border-gold/20 text-sage hover:text-ink flex items-center justify-center cursor-pointer" aria-label="إغلاق" data-icon="x" data-icon-class="w-4 h-4"></button>
@@ -351,7 +502,88 @@
         </div>
     </div>
 
-    <!-- 2. PWA Install Guide Modal (iPhone Safari & Android) -->
+    <!-- 2. Trust, Guarantees & Theme Switcher Modal -->
+    <div id="trust-modal" onclick="closeModalOnBackdrop(event, 'trust-modal')" class="hidden fixed inset-0 z-[105] flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl lux-elevated p-6 sheet-up relative max-h-[90vh] overflow-y-auto space-y-5">
+            <div class="w-10 h-1 rounded-full bg-gold/25 mx-auto sm:hidden"></div>
+            <button onclick="closeModal('trust-modal')" class="absolute top-5 left-5 w-8 h-8 rounded-full bg-obsidian/80 border border-gold/20 text-sage hover:text-ink flex items-center justify-center cursor-pointer" data-icon="x" data-icon-class="w-4 h-4"></button>
+
+            <div class="flex items-center gap-2.5 text-goldLight">
+                <span data-icon="shield" data-icon-class="w-5 h-5"></span>
+                <h3 class="text-base font-bold">المظهر وضمان الثقة — سيرف للأعمال</h3>
+            </div>
+
+            <div class="space-y-2.5">
+                <div class="text-xs font-semibold text-sage">اختر مظهر المنصة المفضل لديك:</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="applyTheme('light', true)" data-theme-choice="light" class="theme-choice p-3 rounded-2xl bg-obsidian/80 text-right cursor-pointer">
+                        <div class="w-full h-6 rounded-lg mb-2 border border-gold/20" style="background:linear-gradient(135deg,#ffffff 0%,#e2e8f0 58%,#d4af37 100%);"></div>
+                        <div class="text-xs font-bold text-ink">نهاري بنكي أبيض</div>
+                        <div class="text-[10px] text-sage mt-0.5">مريح وواضح لثقة أعلى</div>
+                    </button>
+                    <button type="button" onclick="applyTheme('navy', true)" data-theme-choice="navy" class="theme-choice p-3 rounded-2xl bg-obsidian/80 text-right cursor-pointer">
+                        <div class="w-full h-6 rounded-lg mb-2 border border-gold/20" style="background:linear-gradient(135deg,#061021 0%,#1d4ed8 65%,#f0c455 100%);"></div>
+                        <div class="text-xs font-bold text-ink">كحلي البنوك</div>
+                        <div class="text-[10px] text-sage mt-0.5">طابع مالي مؤسسي فاخر</div>
+                    </button>
+                    <button type="button" onclick="applyTheme('royal', true)" data-theme-choice="royal" class="theme-choice p-3 rounded-2xl bg-obsidian/80 text-right cursor-pointer">
+                        <div class="w-full h-6 rounded-lg mb-2 border border-gold/20" style="background:linear-gradient(135deg,#03110c 0%,#0f4c36 65%,#f0c455 100%);"></div>
+                        <div class="text-xs font-bold text-ink">زمرد سيرف الملكي</div>
+                        <div class="text-[10px] text-sage mt-0.5">الهوية الأصلية المطوّرة</div>
+                    </button>
+                    <button type="button" onclick="applyTheme('slate', true)" data-theme-choice="slate" class="theme-choice p-3 rounded-2xl bg-obsidian/80 text-right cursor-pointer">
+                        <div class="w-full h-6 rounded-lg mb-2 border border-gold/20" style="background:linear-gradient(135deg,#0b111d 0%,#334155 65%,#10b981 100%);"></div>
+                        <div class="text-xs font-bold text-ink">جرافيت عصري</div>
+                        <div class="text-[10px] text-sage mt-0.5">هادئ للاستخدام الطويل</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="text-xs font-semibold text-sage">قنوات التحويل المعتمدة باسم: <span class="text-ink" id="tm-beneficiary">---</span></div>
+                <div class="p-3 rounded-xl bg-obsidian/90 border border-gold/18 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] text-sage">الآيبان البنكي (IBAN)</div>
+                        <code id="tm-iban" dir="ltr" class="block text-xs font-monoCode font-bold text-goldBright truncate">---</code>
+                    </div>
+                    <button type="button" onclick="copyField(APP_CONFIG.payment.iban, this, 'تم نسخ رقم الآيبان')" class="shrink-0 px-3 py-1.5 rounded-lg btn-gold text-[11px] cursor-pointer inline-flex items-center gap-1">
+                        <span data-icon="copy" data-icon-class="w-3.5 h-3.5"></span><span>نسخ</span>
+                    </button>
+                </div>
+                <div class="p-3 rounded-xl bg-obsidian/90 border border-emeraldAccent/25 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] text-emeraldAccent">التحويل السريع (urpay)</div>
+                        <code id="tm-urpay" dir="ltr" class="block text-xs font-monoCode font-bold text-ink">---</code>
+                    </div>
+                    <button type="button" onclick="copyField(APP_CONFIG.payment.urpayPhone, this, 'تم نسخ رقم يورباي')" class="shrink-0 px-3 py-1.5 rounded-lg btn-gold text-[11px] cursor-pointer inline-flex items-center gap-1">
+                        <span data-icon="copy" data-icon-class="w-3.5 h-3.5"></span><span>نسخ</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-obsidian/85 border border-gold/15 space-y-2.5">
+                <div class="text-xs font-bold text-goldLight flex items-center gap-1.5">
+                    <span data-icon="checkCircle" data-icon-class="w-4 h-4 text-emeraldAccent"></span>
+                    <span>ضمانات منصة سيرف للأعمال</span>
+                </div>
+                <ul class="text-xs text-sage space-y-1.5 leading-relaxed">
+                    <li>• تسليم فوري وآلي للأكواد مع فاتورة رقمية محفوظة لكل طلب.</li>
+                    <li>• استرداد فوري للرصيد في المحفظة عند تعذّر تنفيذ أي طلب.</li>
+                    <li>• تواصل مباشر مع الإدارة عبر واتساب وتيليجرام لخدمة المتاجر.</li>
+                </ul>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="openSupportWhatsApp('مرحباً، أستفسر عن منصة سيرف للأعمال')" class="py-2.5 rounded-xl btn-gold text-xs cursor-pointer flex items-center justify-center gap-1.5">
+                        <span data-icon="messageCircle" data-icon-class="w-4 h-4"></span><span>واتساب مباشر</span>
+                    </button>
+                    <a href="https://t.me/serv_store" target="_blank" rel="noopener" class="py-2.5 rounded-xl border border-gold/30 text-goldLight text-xs font-bold flex items-center justify-center gap-1.5">
+                        <span data-icon="send" data-icon-class="w-4 h-4"></span><span>تيليجرام</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. PWA Install Guide Modal -->
     <div id="pwa-modal" onclick="closeModalOnBackdrop(event, 'pwa-modal')" class="hidden fixed inset-0 z-[95] flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-sm">
         <div class="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl lux-elevated p-6 sm:p-7 sheet-up relative space-y-5">
             <div class="w-10 h-1 rounded-full bg-gold/25 mx-auto sm:hidden"></div>
@@ -392,7 +624,7 @@
         </div>
     </div>
 
-    <!-- 3. Purchase Confirmation Modal -->
+    <!-- 4. Purchase Confirmation Modal -->
     <div id="purchase-modal" onclick="closeModalOnBackdrop(event, 'purchase-modal')" class="hidden fixed inset-0 z-[95] flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-sm">
         <div class="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl lux-elevated p-6 sm:p-7 sheet-up relative space-y-5">
             <div class="w-10 h-1 rounded-full bg-gold/25 mx-auto sm:hidden"></div>
@@ -424,7 +656,7 @@
         </div>
     </div>
 
-    <!-- 4. Delivered Code / Order Receipt Modal -->
+    <!-- 5. Delivered Code Modal -->
     <div id="code-modal" onclick="closeModalOnBackdrop(event, 'code-modal')" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
         <div class="w-full max-w-md rounded-3xl lux-elevated p-6 sm:p-8 fade-slide relative text-center space-y-5">
             <button onclick="closeModal('code-modal')" class="absolute top-5 left-5 w-8 h-8 rounded-full bg-obsidian/80 border border-gold/20 text-sage hover:text-ink flex items-center justify-center cursor-pointer" data-icon="x" data-icon-class="w-4 h-4"></button>
@@ -451,7 +683,7 @@
         </div>
     </div>
 
-    <!-- 5. Printable Digital Invoice Modal -->
+    <!-- 6. Printable Digital Invoice Modal -->
     <div id="invoice-modal" onclick="closeModalOnBackdrop(event, 'invoice-modal')" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
         <div id="invoice-print-area" class="w-full max-w-md rounded-3xl lux-elevated p-6 sm:p-7 fade-slide relative space-y-5">
             <button onclick="closeModal('invoice-modal')" class="absolute top-5 left-5 w-8 h-8 rounded-full bg-obsidian/80 border border-gold/20 text-sage hover:text-ink flex items-center justify-center cursor-pointer print:hidden" data-icon="x" data-icon-class="w-4 h-4"></button>
@@ -473,7 +705,7 @@
         </div>
     </div>
 
-    <!-- 6. Plan Upgrade Confirmation Modal -->
+    <!-- 7. Plan Upgrade Confirmation Modal -->
     <div id="upgrade-modal" onclick="closeModalOnBackdrop(event, 'upgrade-modal')" class="hidden fixed inset-0 z-[95] flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-sm">
         <div class="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl lux-elevated p-6 sm:p-7 sheet-up relative space-y-5">
             <div class="w-10 h-1 rounded-full bg-gold/25 mx-auto sm:hidden"></div>
@@ -491,7 +723,7 @@
         </div>
     </div>
 
-    <!-- 7. Receipt Lightbox -->
+    <!-- 8. Receipt Lightbox -->
     <div id="lightbox-modal" onclick="closeModal('lightbox-modal')" class="hidden fixed inset-0 z-[115] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md cursor-zoom-out">
         <div class="relative max-w-2xl w-full flex flex-col items-center gap-3" onclick="event.stopPropagation()">
             <button onclick="closeModal('lightbox-modal')" class="self-end px-3.5 py-2 rounded-full lux-card text-xs text-ink flex items-center gap-1.5 cursor-pointer">
@@ -502,7 +734,7 @@
         </div>
     </div>
 
-    <!-- 8. Admin Adjust Merchant Modal -->
+    <!-- 9. Admin Adjust Merchant Modal -->
     <div id="admin-merchant-modal" onclick="closeModalOnBackdrop(event, 'admin-merchant-modal')" class="hidden fixed inset-0 z-[95] flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-sm">
         <div class="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl lux-elevated p-6 sm:p-7 sheet-up relative space-y-4">
             <div class="w-10 h-1 rounded-full bg-gold/25 mx-auto sm:hidden"></div>
@@ -533,12 +765,39 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MAIN APP ROOT                                             -->
+    <!-- MAIN APP ROOT + TOP INSTITUTIONAL TRUST BAR               -->
     <!-- ========================================================= -->
     <div id="app-root">
-
-        <!-- ===================================================== -->
-        <!-- A. PUBLIC LANDING PAGE                                -->
+        <div class="trust-bar px-3 sm:px-6 py-2">
+            <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 text-[11px]">
+                <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-ink">
+                        <span id="serv-net-dot" class="live-dot"></span>
+                        <span>تسليم آلي 24/7</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 font-medium text-sage">
+                        <span class="text-emeraldAccent" data-icon="shield" data-icon-class="w-3.5 h-3.5"></span>
+                        <span>منصة جملة موثقة</span>
+                    </span>
+                    <span class="hidden sm:inline-flex items-center gap-1 font-medium text-sage">
+                        <span class="text-goldLight" data-icon="lock" data-icon-class="w-3.5 h-3.5"></span>
+                        <span>اتصال مشفّر SSL</span>
+                    </span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="cycleQuickTheme()" title="تبديل المظهر السريع" class="px-2.5 py-1 rounded-full lux-card text-[11px] font-bold text-ink inline-flex items-center gap-1 cursor-pointer btn-tactile">
+                        <span class="text-goldLight" data-icon="sun" data-icon-class="w-3.5 h-3.5"></span>
+                        <span id="quick-theme-label" class="hidden sm:inline">نهاري / ليلي</span>
+                    </button>
+                    <button type="button" onclick="openTrustModal()" class="px-2.5 py-1 rounded-full border border-gold/40 bg-gold/12 text-goldLight text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer btn-tactile">
+                        <span data-icon="palette" data-icon-class="w-3.5 h-3.5"></span>
+                        <span>المظهر والثقة</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+                <!-- ===================================================== -->
+        <!-- A. PUBLIC LANDING PAGE (HIGH-TRUST FINTECH DESIGN)    -->
         <!-- ===================================================== -->
         <div id="landing-view" class="min-h-screen flex flex-col">
             <header class="sticky top-0 z-40 frosted-header">
@@ -552,6 +811,7 @@
                     </a>
 
                     <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-sage">
+                        <a href="#how-it-works" class="hover:text-goldLight transition">كيف تعمل المنصة</a>
                         <a href="#calculator" class="hover:text-goldLight transition">حاسبة التوفير</a>
                         <a href="#pricing" class="hover:text-goldLight transition">الباقات</a>
                         <a href="#faq" class="hover:text-goldLight transition">الأسئلة الشائعة</a>
@@ -570,57 +830,94 @@
             </header>
 
             <!-- Hero Section -->
-            <section class="relative pt-12 pb-16 sm:pt-20 sm:pb-24 px-5 sm:px-8">
+            <section class="relative pt-10 pb-16 sm:pt-16 sm:pb-24 px-5 sm:px-8">
                 <div class="max-w-4xl mx-auto text-center">
-                    <div class="inline-flex flex-col items-center mb-7">
-                        <div class="w-32 h-32 sm:w-40 sm:h-40 rounded-3xl logo-frame flex items-center justify-center" data-brand-logo="hero"></div>
+                    <div class="inline-flex flex-col items-center mb-6">
+                        <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl logo-frame flex items-center justify-center" data-brand-logo="hero"></div>
                     </div>
 
-                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full lux-card text-[11px] font-medium text-goldLight mb-6">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emeraldAccent"></span>
-                        <span>بوابة الجملة الرقمية للتجار في السعودية</span>
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full lux-card text-[11px] font-semibold text-goldLight mb-6">
+                        <span class="live-dot"></span>
+                        <span>بوابة التوريد الرقمي المعتمدة للتجار في السعودية</span>
                     </div>
 
-                    <h1 class="text-3xl sm:text-5xl font-bold text-ink tracking-tight leading-tight mb-5">
-                        منصة التوريد الرقمي <span class="gold-text">بسعر التكلفة للتجار</span>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold text-ink tracking-tight leading-tight mb-5">
+                        توريد البطاقات والألعاب <span class="gold-text">بسعر التكلفة وبأمان بنكي</span>
                     </h1>
 
-                    <p class="text-sm sm:text-base text-sage max-w-2xl mx-auto leading-relaxed mb-9">
-                        شحن محفظة فوري عبر الآيبان من أي بنك محلي أو يورباي، تسليم تلقائي للأكواد على مدار الساعة، وباقة VIP بهامش 0% على البطاقات والألعاب.
+                    <p class="text-sm sm:text-base text-sage max-w-2xl mx-auto leading-relaxed mb-8">
+                        منصة جملة متكاملة لأصحاب المتاجر: شحن محفظة شفاف عبر الآيبان أو يورباي، تسليم آلي فوري للأكواد 24/7 مع فواتير محفوظة، وعمولة 0% لمشتركي VIP.
                     </p>
 
-                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-14">
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-12">
                         <button id="hero-primary-btn" onclick="handleHeroPrimaryAction()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl btn-gold text-sm cursor-pointer flex items-center justify-center gap-2">
-                            <span>ابدأ كتاجر الآن</span>
+                            <span>ابدأ كتاجر الآن مجاناً</span>
                             <span data-icon="chevronLeft" data-icon-class="w-4 h-4"></span>
                         </button>
-                        <a href="#pricing" class="w-full sm:w-auto px-8 py-3.5 rounded-xl lux-card hover:border-gold/50 text-ink text-sm transition cursor-pointer btn-tactile flex items-center justify-center gap-2">
-                            <span>استعراض الباقات</span>
-                        </a>
+                        <button onclick="openTrustModal()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl lux-card hover:border-gold/50 text-ink text-sm font-semibold transition cursor-pointer btn-tactile flex items-center justify-center gap-2">
+                            <span class="text-emeraldAccent" data-icon="shield" data-icon-class="w-4 h-4"></span>
+                            <span>ضماناتنا وحسابات التحويل</span>
+                        </button>
                     </div>
 
-                    <!-- 3 Trust Metric Cards -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-3xl mx-auto">
+                    <!-- 4 Institutional Trust Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 max-w-5xl mx-auto">
                         <div class="p-4 rounded-2xl lux-card flex items-center gap-3.5 text-right">
-                            <div class="w-10 h-10 rounded-xl bg-gold/12 border border-gold/25 text-goldLight flex items-center justify-center shrink-0" data-icon="zap" data-icon-class="w-5 h-5"></div>
+                            <div class="w-10 h-10 rounded-xl bg-emeraldAccent/14 border border-emeraldAccent/30 text-emeraldAccent flex items-center justify-center shrink-0" data-icon="zap" data-icon-class="w-5 h-5"></div>
                             <div>
-                                <div class="text-sm font-bold text-ink">تسليم فوري تلقائي</div>
-                                <div class="text-[11px] text-sage mt-0.5">استلام الكود لحظياً فور الشراء</div>
+                                <div class="text-sm font-bold text-ink">تسليم فوري آلي</div>
+                                <div class="text-[11px] text-sage mt-0.5">الكود يظهر لك خلال ثوانٍ</div>
                             </div>
                         </div>
                         <div class="p-4 rounded-2xl lux-card flex items-center gap-3.5 text-right">
-                            <div class="w-10 h-10 rounded-xl bg-emeraldAccent/12 border border-emeraldAccent/25 text-emeraldAccent flex items-center justify-center shrink-0" data-icon="crown" data-icon-class="w-5 h-5"></div>
+                            <div class="w-10 h-10 rounded-xl bg-gold/14 border border-gold/30 text-goldLight flex items-center justify-center shrink-0" data-icon="crown" data-icon-class="w-5 h-5"></div>
                             <div>
                                 <div class="text-sm font-bold gold-text">0% عمولة لـ VIP</div>
-                                <div class="text-[11px] text-sage mt-0.5">البطاقات والألعاب بسعر التكلفة</div>
+                                <div class="text-[11px] text-sage mt-0.5">البطاقات والألعاب بالتكلفة</div>
                             </div>
                         </div>
                         <div class="p-4 rounded-2xl lux-card flex items-center gap-3.5 text-right">
-                            <div class="w-10 h-10 rounded-xl bg-gold/12 border border-gold/25 text-goldLight flex items-center justify-center shrink-0" data-icon="headphones" data-icon-class="w-5 h-5"></div>
+                            <div class="w-10 h-10 rounded-xl bg-emeraldAccent/14 border border-emeraldAccent/30 text-emeraldAccent flex items-center justify-center shrink-0" data-icon="shield" data-icon-class="w-5 h-5"></div>
                             <div>
-                                <div class="text-sm font-bold text-ink">دعم فني مباشر</div>
-                                <div class="text-[11px] text-sage mt-0.5">تواصل سريع عبر واتساب وتيليجرام</div>
+                                <div class="text-sm font-bold text-ink">ضمان استرداد فوري</div>
+                                <div class="text-[11px] text-sage mt-0.5">رصيدك محمي ومعاملاتك موثقة</div>
                             </div>
+                        </div>
+                        <div class="p-4 rounded-2xl lux-card flex items-center gap-3.5 text-right">
+                            <div class="w-10 h-10 rounded-xl bg-gold/14 border border-gold/30 text-goldLight flex items-center justify-center shrink-0" data-icon="headphones" data-icon-class="w-5 h-5"></div>
+                            <div>
+                                <div class="text-sm font-bold text-ink">دعم مباشر للتجار</div>
+                                <div class="text-[11px] text-sage mt-0.5">واتساب وتيليجرام سريع الاستجابة</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="gold-divider max-w-5xl mx-auto w-full"></div>
+
+            <!-- How It Works (3 Clear Steps to Build Confidence) -->
+            <section id="how-it-works" class="py-14 sm:py-20 px-5 sm:px-8">
+                <div class="max-w-5xl mx-auto">
+                    <div class="text-center mb-10">
+                        <span class="text-xs font-semibold text-goldLight tracking-widest">شفافية كاملة من أول دقيقة</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-ink mt-2">ابدأ التوريد في 3 خطوات واضحة</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-6 rounded-3xl lux-card space-y-3">
+                            <div class="w-10 h-10 rounded-2xl bg-gold/15 border border-gold/35 text-goldLight font-monoCode font-bold flex items-center justify-center">01</div>
+                            <h3 class="text-base font-bold text-ink">افتح حساب تاجر مجاناً</h3>
+                            <p class="text-xs text-sage leading-relaxed">سجّل اسم متجرك واحصل فوراً على رقم تاجر خاص بك (#Code) مع دخول كامل لتصفح الأسعار والمخزون.</p>
+                        </div>
+                        <div class="p-6 rounded-3xl lux-card space-y-3">
+                            <div class="w-10 h-10 rounded-2xl bg-emeraldAccent/15 border border-emeraldAccent/35 text-emeraldAccent font-monoCode font-bold flex items-center justify-center">02</div>
+                            <h3 class="text-base font-bold text-ink">اشحن محفظتك بأمان</h3>
+                            <p class="text-xs text-sage leading-relaxed">حوّل المبلغ الذي يناسبك (بدءاً من 10 ر.س للتجربة) عبر الآيبان أو يورباي وارفع الإيصال ليُعتمد رصيدك.</p>
+                        </div>
+                        <div class="p-6 rounded-3xl lux-card space-y-3">
+                            <div class="w-10 h-10 rounded-2xl bg-gold/15 border border-gold/35 text-goldLight font-monoCode font-bold flex items-center justify-center">03</div>
+                            <h3 class="text-base font-bold text-ink">اطلب واستلم الكود فوراً</h3>
+                            <p class="text-xs text-sage leading-relaxed">اضغط شراء واستلم الأكواد جاهزة للنسخ والبيع لعملائك مع فاتورة رقمية محفوظة في سجل طلباتك.</p>
                         </div>
                     </div>
                 </div>
@@ -632,7 +929,7 @@
             <section id="calculator" class="py-16 sm:py-24 px-5 sm:px-8">
                 <div class="max-w-4xl mx-auto">
                     <div class="text-center mb-10">
-                        <span class="text-xs font-medium text-goldLight tracking-widest">حاسبة الأرباح والتوفير</span>
+                        <span class="text-xs font-semibold text-goldLight tracking-widest">حاسبة الأرباح والتوفير</span>
                         <h2 class="text-2xl sm:text-3xl font-bold text-ink mt-2">احسب توفيرك الشهري الصافي</h2>
                         <p class="text-xs sm:text-sm text-sage mt-2">حرّك المؤشر حسب حجم مشتريات متجرك الشهرية للمقارنة بين الباقات.</p>
                     </div>
@@ -681,7 +978,7 @@
             <section id="pricing" class="py-16 sm:py-24 px-5 sm:px-8">
                 <div class="max-w-6xl mx-auto">
                     <div class="text-center max-w-xl mx-auto mb-12">
-                        <span class="text-xs font-medium text-goldLight tracking-widest">باقات التجار</span>
+                        <span class="text-xs font-semibold text-goldLight tracking-widest">باقات التجار</span>
                         <h2 class="text-2xl sm:text-4xl font-bold text-ink mt-2">خطط مرنة تناسب حجم متجرك</h2>
                     </div>
 
@@ -755,11 +1052,11 @@
 
             <div class="gold-divider max-w-5xl mx-auto w-full"></div>
 
-            <!-- FAQ Accordion (4 Questions) -->
+            <!-- FAQ Accordion -->
             <section id="faq" class="py-16 sm:py-24 px-5 sm:px-8">
                 <div class="max-w-3xl mx-auto">
                     <div class="text-center mb-10">
-                        <span class="text-xs font-medium text-goldLight tracking-widest">الأسئلة الشائعة</span>
+                        <span class="text-xs font-semibold text-goldLight tracking-widest">الأسئلة الشائعة</span>
                         <h2 class="text-2xl sm:text-3xl font-bold text-ink mt-2">إجابات سريعة للتجار</h2>
                     </div>
                     <div class="space-y-3">
@@ -783,20 +1080,20 @@
                         </div>
                         <div class="rounded-2xl lux-card overflow-hidden">
                             <button onclick="toggleFaq(this)" class="w-full px-5 py-4 flex items-center justify-between text-right text-sm font-semibold text-ink cursor-pointer">
+                                <span>هل أستطيع تجربة المنصة بمبلغ بسيط أولاً؟</span>
+                                <span class="faq-chevron text-gold transition-transform duration-200" data-icon="chevronDown" data-icon-class="w-4 h-4"></span>
+                            </button>
+                            <div class="faq-body hidden px-5 pb-4 text-xs text-sage leading-relaxed">
+                                نعم بكل تأكيد، يمكنك التسجيل مجاناً وتصفح كافة الأسعار والمخزون، ثم شحن محفظتك بدءاً من 10 ر.س فقط لتجربة سرعة التسليم بنفسك قبل التوسع.
+                            </div>
+                        </div>
+                        <div class="rounded-2xl lux-card overflow-hidden">
+                            <button onclick="toggleFaq(this)" class="w-full px-5 py-4 flex items-center justify-between text-right text-sm font-semibold text-ink cursor-pointer">
                                 <span>متى أستطيع ترقية باقتي إلى التاجر أو VIP؟</span>
                                 <span class="faq-chevron text-gold transition-transform duration-200" data-icon="chevronDown" data-icon-class="w-4 h-4"></span>
                             </button>
                             <div class="faq-body hidden px-5 pb-4 text-xs text-sage leading-relaxed">
                                 في أي وقت بضغطة زر من تبويب "باقتي" باستخدام رصيد محفظتك، وتتحدث أسعار الجملة في المتجر تلقائياً في نفس اللحظة.
-                            </div>
-                        </div>
-                        <div class="rounded-2xl lux-card overflow-hidden">
-                            <button onclick="toggleFaq(this)" class="w-full px-5 py-4 flex items-center justify-between text-right text-sm font-semibold text-ink cursor-pointer">
-                                <span>كيف يتم حساب أسعار الجملة في المنصة؟</span>
-                                <span class="faq-chevron text-gold transition-transform duration-200" data-icon="chevronDown" data-icon-class="w-4 h-4"></span>
-                            </button>
-                            <div class="faq-body hidden px-5 pb-4 text-xs text-sage leading-relaxed">
-                                تعتمد الأسعار على سعر التكلفة مضافاً إليه هامش بسيط يقل تدريجياً مع الترقية، حتى يصل إلى 0% (سعر التكلفة الصافي) في باقة VIP على قسم البطاقات والألعاب.
                             </div>
                         </div>
                     </div>
@@ -808,9 +1105,16 @@
                 <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-sage">
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded-lg logo-frame flex items-center justify-center" data-brand-logo="footer"></div>
-                        <span>© 2026 سيرف للأعمال | SERV Business</span>
+                        <div>
+                            <div class="text-ink font-semibold">© 2027 سيرف للأعمال | SERV Business</div>
+                            <div class="text-[10px] text-sage">منصة توريد المنتجات الرقمية بالجملة للتجار</div>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-2.5 flex-wrap justify-center">
+                        <button onclick="openTrustModal()" class="px-3.5 py-2 rounded-xl lux-card hover:border-gold/50 text-goldLight inline-flex items-center gap-1.5 cursor-pointer">
+                            <span data-icon="shield" data-icon-class="w-4 h-4"></span>
+                            <span>الضمانات والمظهر</span>
+                        </button>
                         <button onclick="openSupportWhatsApp('مرحباً فريق سيرف للأعمال، لدي استفسار')" class="px-3.5 py-2 rounded-xl lux-card hover:border-emeraldAccent/50 text-ink inline-flex items-center gap-1.5 cursor-pointer">
                             <span class="text-emeraldAccent" data-icon="messageCircle" data-icon-class="w-4 h-4"></span>
                             <span dir="ltr" class="tabular-nums">0533715797</span>
@@ -828,7 +1132,7 @@
         <!-- B. AUTHENTICATED MERCHANT & ADMIN PORTAL              -->
         <!-- ===================================================== -->
         <div id="dashboard-view" class="hidden min-h-screen flex flex-col">
-            <!-- Top Safe-Area Sticky Header -->
+            <!-- Top Sticky Header -->
             <header class="sticky top-0 z-40 frosted-header">
                 <div class="max-w-6xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-2.5">
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -861,7 +1165,7 @@
             <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-28">
 
                 <!-- ============================================= -->
-                <!-- TAB 1: WHOLESALE STORE (المتجر)               -->
+                <!-- TAB 1: WHOLESALE STORE (المتجر المطوّر)        -->
                 <!-- ============================================= -->
                 <section id="tab-store" class="dash-tab fade-slide space-y-5">
                     <div class="p-4 rounded-2xl lux-card space-y-3.5">
@@ -873,16 +1177,35 @@
                             <button onclick="refreshAllData()" title="تحديث" class="px-3.5 rounded-xl bg-obsidian border border-gold/18 text-sage hover:text-goldLight cursor-pointer btn-tactile" data-icon="refresh" data-icon-class="w-4 h-4"></button>
                         </div>
 
-                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                            <button onclick="setStoreCategory('all')" data-cat="all" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold text-obsidian transition cursor-pointer">الكل</button>
-                            <button onclick="setStoreCategory('games_cards')" data-cat="games_cards" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:text-ink transition cursor-pointer flex items-center gap-1.5">
-                                <span data-icon="gamepad" data-icon-class="w-3.5 h-3.5"></span>
-                                <span>البطاقات والألعاب</span>
-                            </button>
-                            <button onclick="setStoreCategory('subscriptions')" data-cat="subscriptions" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:text-ink transition cursor-pointer flex items-center gap-1.5">
-                                <span data-icon="layers" data-icon-class="w-3.5 h-3.5"></span>
-                                <span>الاشتراكات والتطبيقات</span>
-                            </button>
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                                <button onclick="setStoreCategory('all')" data-cat="all" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold text-obsidian transition cursor-pointer">الكل</button>
+                                <button onclick="setStoreCategory('games_cards')" data-cat="games_cards" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:text-ink transition cursor-pointer flex items-center gap-1.5">
+                                    <span data-icon="gamepad" data-icon-class="w-3.5 h-3.5"></span>
+                                    <span>البطاقات والألعاب</span>
+                                </button>
+                                <button onclick="setStoreCategory('subscriptions')" data-cat="subscriptions" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:text-ink transition cursor-pointer flex items-center gap-1.5">
+                                    <span data-icon="layers" data-icon-class="w-3.5 h-3.5"></span>
+                                    <span>الاشتراكات والتطبيقات</span>
+                                </button>
+                            </div>
+
+                            <!-- Smart Filters: Favorites, In-Stock, Price Sort -->
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <button id="store-fav-toggle" type="button" onclick="toggleStoreFavFilter()" class="px-3 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:border-gold/40 transition cursor-pointer inline-flex items-center gap-1">
+                                    <span data-icon="star" data-icon-class="w-3.5 h-3.5"></span>
+                                    <span>المفضلة</span>
+                                </button>
+                                <button id="store-stock-toggle" type="button" onclick="toggleStoreStockFilter()" class="px-3 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:border-gold/40 transition cursor-pointer inline-flex items-center gap-1">
+                                    <span data-icon="zap" data-icon-class="w-3.5 h-3.5"></span>
+                                    <span>المتوفر فقط</span>
+                                </button>
+                                <select id="store-sort" onchange="renderStore()" class="px-2.5 py-1.5 rounded-lg text-xs bg-obsidian text-ink border border-gold/18 focus:border-gold focus:outline-none cursor-pointer">
+                                    <option value="default">الأحدث</option>
+                                    <option value="price_asc">الأقل سعراً</option>
+                                    <option value="price_desc">الأعلى سعراً</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
@@ -894,19 +1217,23 @@
                 </section>
 
                 <!-- ============================================= -->
-                <!-- TAB 2: MY ORDERS (طلباتي)                     -->
+                <!-- TAB 2: MY ORDERS (طلباتي والفواتير)            -->
                 <!-- ============================================= -->
                 <section id="tab-orders" class="dash-tab hidden fade-slide space-y-5">
                     <div class="p-5 sm:p-6 rounded-3xl lux-card space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                                 <h2 class="text-base font-bold text-ink">سجل الطلبات والفواتير</h2>
-                                <p class="text-xs text-sage mt-0.5">جميع الأكواد المسلمة محفوظة هنا للنسخ والطباعة.</p>
+                                <p class="text-xs text-sage mt-0.5">جميع الأكواد المسلمة محفوظة هنا للنسخ والطباعة والتصدير.</p>
                             </div>
-                            <div class="flex items-center gap-1.5">
+                            <div class="flex items-center gap-1.5 flex-wrap">
                                 <button onclick="setOrderFilter('all')" data-of="all" class="order-filter-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-gold text-obsidian cursor-pointer">الكل</button>
                                 <button onclick="setOrderFilter('completed')" data-of="completed" class="order-filter-pill px-3 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 cursor-pointer">مكتمل</button>
                                 <button onclick="setOrderFilter('pending')" data-of="pending" class="order-filter-pill px-3 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 cursor-pointer">قيد التجهيز</button>
+                                <button onclick="exportCompletedCodes()" class="px-3 py-1.5 rounded-lg text-xs border border-emeraldAccent/35 bg-emeraldAccent/10 text-emeraldAccent hover:bg-emeraldAccent/20 transition cursor-pointer inline-flex items-center gap-1">
+                                    <span data-icon="download" data-icon-class="w-3.5 h-3.5"></span>
+                                    <span>تصدير الأكواد</span>
+                                </button>
                             </div>
                         </div>
                         <div id="orders-list" class="space-y-3"></div>
@@ -965,7 +1292,6 @@
                                 <h2 class="text-sm font-bold">طرق التحويل المعتمدة</h2>
                             </div>
 
-                            <!-- Method A: IBAN -->
                             <div class="p-3.5 rounded-2xl bg-obsidian/90 border border-gold/18 space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-bold text-ink">التحويل عبر الآيبان (من أي بنك محلي)</span>
@@ -975,7 +1301,6 @@
                                 <div id="pay-bank-note" class="text-[11px] text-sage">---</div>
                             </div>
 
-                            <!-- Method B: urpay -->
                             <div class="p-3.5 rounded-2xl bg-obsidian/90 border border-emeraldAccent/25 space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span id="pay-urpay-label" class="text-xs font-bold text-emeraldAccent">التحويل السريع عبر يورباي (urpay)</span>
@@ -984,7 +1309,6 @@
                                 <code id="pay-urpay-phone" dir="ltr" class="block font-monoCode text-sm font-semibold text-ink tabular-nums">---</code>
                             </div>
 
-                            <!-- Beneficiary Name -->
                             <div class="p-3.5 rounded-2xl bg-obsidian/90 border border-gold/15 flex items-center justify-between gap-2">
                                 <div>
                                     <div class="text-[10px] text-sage">اسم المستفيد</div>
@@ -993,7 +1317,6 @@
                                 <button onclick="copyField(APP_CONFIG.payment.beneficiaryName, this, 'تم نسخ اسم المستفيد')" class="p-1.5 rounded-lg border border-gold/25 text-goldLight hover:bg-gold hover:text-obsidian transition cursor-pointer" data-icon="copy" data-icon-class="w-3.5 h-3.5"></button>
                             </div>
 
-                            <!-- Crucial Transfer Note Box -->
                             <div class="p-3.5 rounded-2xl bg-gold/10 border border-gold/35 flex items-center justify-between gap-2">
                                 <div class="text-xs text-ink leading-relaxed">
                                     مهم: اكتب رمزك المرجعي <strong id="bank-note-code" class="text-goldBright font-monoCode">#---</strong> في ملاحظة التحويل لتسريع التفعيل.
@@ -1078,9 +1401,8 @@
                     </div>
                     <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
                 </section>
-
-                <!-- ============================================= -->
-                <!-- TAB 5: UNIFIED ADMIN DASHBOARD (الإدارة)       -->
+                                <!-- ============================================= -->
+                <!-- TAB 5: UNIFIED ADMIN DASHBOARD (الإدارة + API) -->
                 <!-- ============================================= -->
                 <section id="tab-admin" class="dash-tab hidden fade-slide space-y-5">
                     <!-- Top KPI Bar -->
@@ -1091,7 +1413,7 @@
                         <div class="p-4 rounded-2xl lux-card"><div class="text-[11px] text-sage">المنتجات النشطة</div><div id="stat-active-prod" class="text-xl font-bold text-emeraldAccent tabular-nums mt-1">0</div></div>
                     </div>
 
-                    <!-- 5 Clean Admin Sub-Tabs -->
+                    <!-- 6 Integrated Admin Sub-Tabs (FazerCards natively inside) -->
                     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                         <button onclick="switchAdminSubTab('deposits')" data-asub="deposits" class="admin-sub-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-gold text-obsidian transition cursor-pointer flex items-center gap-1.5">
                             <span>الشحن</span>
@@ -1102,6 +1424,10 @@
                             <span id="asub-ord-badge" class="hidden px-1.5 py-0.5 rounded-full bg-gold text-obsidian text-[10px] font-bold tabular-nums">0</span>
                         </button>
                         <button onclick="switchAdminSubTab('products')" data-asub="products" class="admin-sub-btn shrink-0 px-4 py-2 rounded-xl text-xs bg-emeraldCard text-sage border border-gold/15 transition cursor-pointer">المنتجات</button>
+                        <button onclick="switchAdminSubTab('supplier')" data-asub="supplier" class="admin-sub-btn shrink-0 px-4 py-2 rounded-xl text-xs bg-emeraldCard text-goldLight border border-gold/30 transition cursor-pointer flex items-center gap-1.5">
+                            <span data-icon="sync" data-icon-class="w-3.5 h-3.5"></span>
+                            <span>مورد FazerCards</span>
+                        </button>
                         <button onclick="switchAdminSubTab('pricing')" data-asub="pricing" class="admin-sub-btn shrink-0 px-4 py-2 rounded-xl text-xs bg-emeraldCard text-sage border border-gold/15 transition cursor-pointer">التسعير</button>
                         <button onclick="switchAdminSubTab('brand')" data-asub="brand" class="admin-sub-btn shrink-0 px-4 py-2 rounded-xl text-xs bg-emeraldCard text-sage border border-gold/15 transition cursor-pointer">الهوية والتجار</button>
                     </div>
@@ -1133,7 +1459,7 @@
                     <!-- Sub-Tab 3: Products & Bulk Code Injector -->
                     <div id="admin-sub-products" class="admin-sub-panel hidden space-y-5 fade-slide">
                         <div class="p-5 sm:p-6 rounded-3xl lux-card">
-                            <h3 class="text-sm font-bold text-ink mb-4">إضافة منتج جديد</h3>
+                            <h3 class="text-sm font-bold text-ink mb-4">إضافة منتج يدوي جديد</h3>
                             <form onsubmit="handleAdminAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                 <div>
                                     <label class="block text-xs text-sage mb-1">اسم المنتج</label>
@@ -1189,7 +1515,81 @@
                         </div>
                     </div>
 
-                    <!-- Sub-Tab 4: Pricing Rules & Simulator -->
+                    <!-- Sub-Tab 4: FazerCards Supplier API (Integrated Natively) -->
+                    <div id="admin-sub-supplier" class="admin-sub-panel hidden space-y-4 fade-slide">
+                        <div class="p-5 sm:p-6 rounded-3xl lux-elevated space-y-5">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <div>
+                                    <h3 class="text-sm font-bold text-goldLight flex items-center gap-2">
+                                        <span data-icon="sync" data-icon-class="w-4 h-4"></span>
+                                        <span>مركز استيراد ومزامنة FazerCards (API)</span>
+                                    </h3>
+                                    <p class="text-xs text-sage mt-0.5">اسحب المنتجات وحدّث الأسعار والمخزون مباشرة من المورد.</p>
+                                </div>
+                                <button type="button" onclick="fzRefreshBalance()" class="px-3.5 py-2 rounded-xl border border-emeraldAccent/35 bg-emeraldAccent/12 text-emeraldAccent text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer btn-tactile">
+                                    <span data-icon="refresh" data-icon-class="w-3.5 h-3.5"></span>
+                                    <span>تحديث الرصيد</span>
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                                <div class="p-4 rounded-2xl bg-obsidian/90 border border-gold/15 flex items-center justify-between gap-3">
+                                    <div>
+                                        <div class="text-[11px] text-sage flex items-center gap-1.5">
+                                            <span data-icon="wallet" data-icon-class="w-3.5 h-3.5 text-emeraldAccent"></span>
+                                            <span>رصيدك الحي في FazerCards</span>
+                                        </div>
+                                        <div id="fz-balance-val" dir="ltr" class="text-2xl font-extrabold text-emeraldAccent font-monoCode tabular-nums mt-1">--</div>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-lg bg-emeraldAccent/10 border border-emeraldAccent/25 text-[11px] font-monoCode text-emeraldAccent">USD</span>
+                                </div>
+
+                                <div class="p-4 rounded-2xl bg-obsidian/90 border border-gold/15 space-y-2">
+                                    <div class="text-[11px] text-sage">سعر صرف الدولار المعتمد (USD → SAR)</div>
+                                    <div class="flex items-center gap-2">
+                                        <input id="fz-rate-input" type="number" step="0.01" value="3.82" oninput="fzUpdateRatePreview()" class="flex-1 px-3 py-2 rounded-xl bg-emeraldDeep border border-gold/20 text-sm text-ink font-monoCode tabular-nums focus:border-gold focus:outline-none">
+                                        <button id="fz-save-rate" type="button" onclick="fzSaveRate()" class="px-4 py-2 rounded-xl btn-gold text-xs cursor-pointer">حفظ</button>
+                                    </div>
+                                    <div id="fz-rate-preview" class="text-[11px] text-emeraldAccent tabular-nums">مثال تكلفة: بطاقة 10$ = 38.20 ر.س</div>
+                                </div>
+                            </div>
+
+                            <!-- Kind Selector -->
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="fzSetKind('gift_card')" data-fz-kind="gift_card" class="fz-kind-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-gold text-obsidian transition cursor-pointer">بطاقات الهدايا</button>
+                                <button type="button" onclick="fzSetKind('game_key')" data-fz-kind="game_key" class="fz-kind-btn py-2.5 px-2 rounded-xl text-xs bg-obsidian text-sage border border-gold/15 transition cursor-pointer">مفاتيح الألعاب</button>
+                                <button type="button" onclick="fzSetKind('topup')" data-fz-kind="topup" class="fz-kind-btn py-2.5 px-2 rounded-xl text-xs bg-obsidian text-sage border border-gold/15 transition cursor-pointer">شحن الألعاب (ID)</button>
+                            </div>
+
+                            <!-- Target Category & Search -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] text-sage mb-1.5">حفظ المنتجات المستوردة داخل قسم:</label>
+                                    <select id="fz-target-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-gold/18 text-xs text-ink focus:border-gold focus:outline-none">
+                                        <option value="games_cards">البطاقات والألعاب (games_cards)</option>
+                                        <option value="subscriptions">الاشتراكات والتطبيقات (subscriptions)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-sage mb-1.5">بحث وتصفية الأقسام:</label>
+                                    <div class="flex gap-2">
+                                        <input id="fz-search" type="text" oninput="fzRenderList()" placeholder="مثال: iTunes, Steam, PUBG..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-obsidian border border-gold/18 text-xs text-ink focus:border-gold focus:outline-none">
+                                        <button id="fz-load-cats" type="button" onclick="fzLoadCategories(true)" class="px-4 py-2.5 rounded-xl btn-gold text-xs shrink-0 cursor-pointer">جلب الأقسام</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="fz-status" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+                            <div id="fz-list" class="space-y-2.5">
+                                <div class="p-6 rounded-2xl bg-obsidian/70 border border-gold/10 text-center text-xs text-sage">اضغط «جلب الأقسام» لاستعراض منتجات FazerCards المتاحة.</div>
+                            </div>
+                            <div class="text-center">
+                                <button id="fz-load-more" type="button" onclick="fzLoadCategories(false)" class="hidden px-5 py-2.5 rounded-xl border border-emeraldAccent/35 bg-emeraldAccent/12 text-emeraldAccent text-xs font-bold cursor-pointer">تحميل المزيد من الأقسام</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub-Tab 5: Pricing Rules & Simulator -->
                     <div id="admin-sub-pricing" class="admin-sub-panel hidden p-5 sm:p-6 rounded-3xl lux-card space-y-5 fade-slide">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
@@ -1204,9 +1604,8 @@
                         <div id="admin-pricing-rules" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
                     </div>
 
-                    <!-- Sub-Tab 5: Brand, Security Indicator & Merchants Directory -->
+                    <!-- Sub-Tab 6: Brand, Security Indicator & Merchants Directory -->
                     <div id="admin-sub-brand" class="admin-sub-panel hidden space-y-5 fade-slide">
-                        <!-- Logo & Security Status -->
                         <div class="p-5 sm:p-6 rounded-3xl lux-elevated space-y-4">
                             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                                 <div class="flex items-center gap-4">
@@ -1231,7 +1630,6 @@
                             </div>
                         </div>
 
-                        <!-- Merchants Directory -->
                         <div class="p-5 sm:p-6 rounded-3xl lux-card space-y-4">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <h3 class="text-sm font-bold text-goldLight">دليل التجار وإدارة الأرصدة</h3>
@@ -1243,7 +1641,7 @@
                 </section>
             </main>
 
-            <!-- Floating Glassmorphic iOS Bottom Dock -->
+            <!-- Floating Glassmorphic Bottom Dock -->
             <div class="fixed bottom-0 inset-x-0 z-50 px-3 pb-3 pointer-events-none" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
                 <nav class="pointer-events-auto max-w-lg mx-auto rounded-2xl floating-dock p-1.5">
                     <div id="bottom-dock-grid" class="grid grid-cols-4 gap-1">
@@ -1275,11 +1673,11 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- APPLICATION LOGIC, SVG ICONS, PWA & SUPABASE RPC          -->
+    <!-- APPLICATION LOGIC, THEMES, PWA, SUPABASE & FAZERCARDS     -->
     <!-- ========================================================= -->
     <script>
         // ==========================================================
-        // 1. PRODUCTION CONFIGURATION (SUPABASE, PAYMENT, SUPPORT)
+        // 1. PRODUCTION CONFIGURATION
         // ==========================================================
         const APP_CONFIG = {
             supabaseUrl: 'https://hrvrctuxzudvdwvpkpbs.supabase.co',
@@ -1331,6 +1729,7 @@
             eyeOff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
             logOut: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
             refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+            sync: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
             x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
             building: '<rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="22" x2="9" y2="2"/><line x1="15" y1="22" x2="15" y2="2"/>',
             chevronDown: '<polyline points="6 9 12 15 18 9"/>',
@@ -1345,7 +1744,11 @@
             plusSquare: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>',
             messageCircle: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
             send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
-            edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>'
+            edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+            palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13a1.64 1.64 0 0 1 1.23-2.79h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"/>',
+            sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+            star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+            repeat: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>'
         };
 
         function icon(name, cls = 'w-4 h-4') {
@@ -1359,7 +1762,7 @@
         }
 
         // ==========================================================
-        // 3. STATE & DEFAULTS
+        // 3. STATE, FAVORITES & DEFAULTS
         // ==========================================================
         const DEFAULT_PRICING_RULES = {
             games_cards: { category: 'games_cards', markup_type: 'percent', free_markup: 3, trader_markup: 1.5, vip_markup: 0 },
@@ -1372,6 +1775,18 @@
             vip: { id: 'vip', name: 'باقة VIP', price: 49.99, label: '49.99 ر.س / شهر' }
         };
 
+        const THEME_META = {
+            royal: { label: 'زمرد ملكي', metaColor: '#03110c' },
+            light: { label: 'نهاري أبيض', metaColor: '#f4f7f6' },
+            navy: { label: 'كحلي بنكي', metaColor: '#061021' },
+            slate: { label: 'جرافيت', metaColor: '#0b111d' }
+        };
+
+        function loadSavedFavorites() {
+            try { return JSON.parse(localStorage.getItem('serv_fav_products') || '[]'); }
+            catch { return []; }
+        }
+
         const state = {
             session: null,
             merchant: null,
@@ -1382,32 +1797,74 @@
             deposits: [],
             allMerchants: [],
             selectedCategory: 'all',
+            onlyFavs: false,
+            onlyInStock: false,
+            favorites: loadSavedFavorites(),
             orderFilter: 'all',
             activeTab: 'store',
             activeAdminSubTab: 'deposits',
             hideBalance: false,
             resolvedLogoUrl: null,
-            deferredPWAEvent: null
+            deferredPWAEvent: null,
+            fz: {
+                kind: 'gift_card',
+                items: [],
+                nextCursor: null,
+                hasMore: false,
+                rate: 3.82,
+                loadedOnce: false
+            }
         };
 
         // ==========================================================
-        // 4. SMART SUPPORT & PWA MANIFEST
+        // 4. THEME ENGINE & TRUST MODAL
+        // ==========================================================
+        function applyTheme(theme, notify = false) {
+            const valid = THEME_META[theme] ? theme : 'royal';
+            document.documentElement.setAttribute('data-serv-theme', valid);
+            localStorage.setItem('serv_ui_theme', valid);
+
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) metaTheme.setAttribute('content', THEME_META[valid].metaColor);
+
+            const qLabel = document.getElementById('quick-theme-label');
+            if (qLabel) qLabel.textContent = THEME_META[valid].label;
+
+            document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-theme-choice') === valid);
+            });
+            if (notify) showToast(`تم تفعيل مظهر: ${THEME_META[valid].label}`, 'success');
+        }
+
+        function cycleQuickTheme() {
+            const order = ['royal', 'light', 'navy', 'slate'];
+            const current = document.documentElement.getAttribute('data-serv-theme') || 'royal';
+            const next = order[(order.indexOf(current) + 1) % order.length];
+            applyTheme(next, true);
+        }
+
+        function openTrustModal() {
+            applyTheme(localStorage.getItem('serv_ui_theme') || 'royal', false);
+            document.getElementById('trust-modal')?.classList.remove('hidden');
+        }
+
+        // ==========================================================
+        // 5. SMART SUPPORT, PWA & LOGO
         // ==========================================================
         function openSupportWhatsApp(customMessage = '') {
             let msg = customMessage || 'مرحباً فريق سيرف للأعمال، أحتاج مساعدة';
             if (state.merchant) {
                 msg += `\nالمتجر: ${state.merchant.store_name || 'تاجر'} (#${state.merchant.merchant_code})`;
             }
-            const url = `${APP_CONFIG.support.whatsappLink}?text=${encodeURIComponent(msg)}`;
-            window.open(url, '_blank', 'noopener');
+            window.open(`${APP_CONFIG.support.whatsappLink}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
         }
 
         function getFallbackLogoSVG() {
-            return `<svg class="w-full h-full p-2" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SERV"><defs><linearGradient id="servGoldGrad" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fcebb6"/><stop offset="50%" stop-color="#e8c973"/><stop offset="100%" stop-color="#c49a2b"/></linearGradient></defs><g stroke="url(#servGoldGrad)" stroke-linecap="round" stroke-linejoin="round"><path d="M60 66V38" stroke-width="3.2"/><path d="M60 39C50 32 37 31 28 38C37 37 48 39 57 44" stroke-width="2.2"/><path d="M60 39C70 32 83 31 92 38C83 37 72 39 63 44" stroke-width="2.2"/><path d="M60 37C53 24 41 18 31 21C41 24 51 31 58 39" stroke-width="2.2"/><path d="M60 37C67 24 79 18 89 21C79 24 69 31 62 39" stroke-width="2.2"/><path d="M60 36V14" stroke-width="2"/></g><text x="60" y="96" text-anchor="middle" fill="url(#servGoldGrad)" font-family="Cinzel, serif" font-size="28" font-weight="700" letter-spacing="4">SERV</text></svg>`;
+            return `<svg class="w-full h-full p-2" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SERV"><defs><linearGradient id="servGoldGrad" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff1c2"/><stop offset="50%" stop-color="#f0c455"/><stop offset="100%" stop-color="#c49a2b"/></linearGradient></defs><g stroke="url(#servGoldGrad)" stroke-linecap="round" stroke-linejoin="round"><path d="M60 66V38" stroke-width="3.2"/><path d="M60 39C50 32 37 31 28 38C37 37 48 39 57 44" stroke-width="2.2"/><path d="M60 39C70 32 83 31 92 38C83 37 72 39 63 44" stroke-width="2.2"/><path d="M60 37C53 24 41 18 31 21C41 24 51 31 58 39" stroke-width="2.2"/><path d="M60 37C67 24 79 18 89 21C79 24 69 31 62 39" stroke-width="2.2"/><path d="M60 36V14" stroke-width="2"/></g><text x="60" y="96" text-anchor="middle" fill="url(#servGoldGrad)" font-family="Cinzel, serif" font-size="28" font-weight="700" letter-spacing="4">SERV</text></svg>`;
         }
 
         function getFallbackLogoDataURI() {
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#04140e"/><text x="60" y="72" text-anchor="middle" fill="#e8c973" font-family="serif" font-size="34" font-weight="700">SERV</text></svg>`;
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#03110c"/><text x="60" y="72" text-anchor="middle" fill="#f0c455" font-family="serif" font-size="34" font-weight="700">SERV</text></svg>`;
             return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         }
 
@@ -1423,8 +1880,8 @@
                 short_name: 'SERV Business',
                 start_url: '.',
                 display: 'standalone',
-                background_color: '#04140e',
-                theme_color: '#04140e',
+                background_color: '#03110c',
+                theme_color: '#03110c',
                 icons: [{ src: iconHref, sizes: '512x512', type: logoUrl ? 'image/png' : 'image/svg+xml', purpose: 'any maskable' }]
             };
             const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
@@ -1438,9 +1895,7 @@
             document.getElementById('pwa-native-install-wrap')?.classList.remove('hidden');
         });
 
-        function openPWAModal() {
-            document.getElementById('pwa-modal').classList.remove('hidden');
-        }
+        function openPWAModal() { document.getElementById('pwa-modal')?.classList.remove('hidden'); }
 
         async function triggerNativePWAInstall() {
             if (!state.deferredPWAEvent) return;
@@ -1450,9 +1905,6 @@
             closeModal('pwa-modal');
         }
 
-        // ==========================================================
-        // 5. LOGO AUTO-DETECTION & UPLOAD
-        // ==========================================================
         function probeImage(url) {
             return new Promise(resolve => {
                 const img = new Image();
@@ -1491,9 +1943,7 @@
             });
         }
 
-        function triggerLogoUpload() {
-            document.getElementById('global-logo-file-input')?.click();
-        }
+        function triggerLogoUpload() { document.getElementById('global-logo-file-input')?.click(); }
 
         function compressImageToBlob(file, maxSize = 1024, mime = 'image/jpeg', quality = 0.85) {
             return new Promise((resolve, reject) => {
@@ -1542,16 +1992,29 @@
         // 6. INIT & AUTH
         // ==========================================================
         async function initApp() {
+            applyTheme(localStorage.getItem('serv_ui_theme') || 'royal', false);
             hydrateStaticIcons();
             applyLogosToDOM(null);
             detectAndRenderLogos();
 
-            // Hydrate real payment config
-            document.getElementById('pay-iban').textContent = APP_CONFIG.payment.iban;
-            document.getElementById('pay-bank-note').textContent = APP_CONFIG.payment.bankNote;
-            document.getElementById('pay-urpay-label').textContent = APP_CONFIG.payment.urpayLabel;
-            document.getElementById('pay-urpay-phone').textContent = APP_CONFIG.payment.urpayPhone;
-            document.getElementById('pay-beneficiary').textContent = APP_CONFIG.payment.beneficiaryName;
+            // Hydrate payment details across Wallet & Trust Modal
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('pay-iban', APP_CONFIG.payment.iban);
+            setTxt('pay-bank-note', APP_CONFIG.payment.bankNote);
+            setTxt('pay-urpay-label', APP_CONFIG.payment.urpayLabel);
+            setTxt('pay-urpay-phone', APP_CONFIG.payment.urpayPhone);
+            setTxt('pay-beneficiary', APP_CONFIG.payment.beneficiaryName);
+            setTxt('tm-iban', APP_CONFIG.payment.iban);
+            setTxt('tm-urpay', APP_CONFIG.payment.urpayPhone);
+            setTxt('tm-beneficiary', APP_CONFIG.payment.beneficiaryName);
+
+            // Live Network Status Monitor
+            const syncNet = () => {
+                document.getElementById('serv-net-dot')?.classList.toggle('offline', !navigator.onLine);
+            };
+            window.addEventListener('offline', () => { syncNet(); showToast('انقطع الاتصال بالإنترنت', 'error'); });
+            window.addEventListener('online', () => { syncNet(); showToast('عاد الاتصال بالإنترنت بنجاح', 'success'); });
+            syncNet();
 
             await loadPublicPricingRules();
             updateSavingsCalculator();
@@ -1583,7 +2046,7 @@
 
             document.addEventListener('keydown', e => {
                 if (e.key === 'Escape') {
-                    ['auth-modal', 'pwa-modal', 'purchase-modal', 'code-modal', 'invoice-modal', 'upgrade-modal', 'lightbox-modal', 'admin-merchant-modal'].forEach(closeModal);
+                    ['auth-modal', 'trust-modal', 'pwa-modal', 'purchase-modal', 'code-modal', 'invoice-modal', 'upgrade-modal', 'lightbox-modal', 'admin-merchant-modal'].forEach(closeModal);
                 }
             });
         }
@@ -1607,7 +2070,7 @@
                 if (pBtn) pBtn.innerHTML = `<span>الانتقال إلى لوحة التاجر</span>${icon('chevronLeft', 'w-4 h-4')}`;
             } else {
                 box.innerHTML = `<button onclick="openAuthModal('login')" class="px-4 py-2 rounded-xl btn-gold text-xs cursor-pointer">دخول / حساب التاجر</button>`;
-                if (pBtn) pBtn.innerHTML = `<span>ابدأ كتاجر الآن</span>${icon('chevronLeft', 'w-4 h-4')}`;
+                if (pBtn) pBtn.innerHTML = `<span>ابدأ كتاجر الآن مجاناً</span>${icon('chevronLeft', 'w-4 h-4')}`;
             }
         }
 
@@ -1733,9 +2196,8 @@
             body.classList.toggle('hidden', isOpen);
             if (chev) chev.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
         }
-
-        // ==========================================================
-        // 8. DASHBOARD CORE
+                // ==========================================================
+        // 8. DASHBOARD CORE & NAVIGATION
         // ==========================================================
         async function loadMerchantAndEnterDashboard() {
             try {
@@ -1800,6 +2262,7 @@
             if (hBtn) hBtn.innerHTML = icon(iconName, 'w-3.5 h-3.5');
             if (wBtn) wBtn.innerHTML = icon(iconName, 'w-4 h-4');
             updateMerchantUI();
+            renderStore();
         }
 
         function switchDashTab(tabId) {
@@ -1820,7 +2283,7 @@
         }
 
         // ==========================================================
-        // 9. STOREFRONT & SECURE RPC PURCHASE
+        // 9. STOREFRONT (COVERS, FAVORITES, SMART FILTERS & RPC BUY)
         // ==========================================================
         async function loadStoreData() {
             try {
@@ -1884,19 +2347,61 @@
             renderStore();
         }
 
+        function toggleStoreFavFilter() {
+            state.onlyFavs = !state.onlyFavs;
+            const btn = document.getElementById('store-fav-toggle');
+            if (btn) {
+                btn.className = state.onlyFavs
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-gold text-obsidian transition cursor-pointer inline-flex items-center gap-1'
+                    : 'px-3 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:border-gold/40 transition cursor-pointer inline-flex items-center gap-1';
+            }
+            renderStore();
+        }
+
+        function toggleStoreStockFilter() {
+            state.onlyInStock = !state.onlyInStock;
+            const btn = document.getElementById('store-stock-toggle');
+            if (btn) {
+                btn.className = state.onlyInStock
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emeraldAccent text-obsidian transition cursor-pointer inline-flex items-center gap-1'
+                    : 'px-3 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:border-gold/40 transition cursor-pointer inline-flex items-center gap-1';
+            }
+            renderStore();
+        }
+
+        function toggleFavorite(productId) {
+            const idx = state.favorites.indexOf(productId);
+            if (idx > -1) state.favorites.splice(idx, 1);
+            else state.favorites.push(productId);
+            localStorage.setItem('serv_fav_products', JSON.stringify(state.favorites));
+            renderStore();
+        }
+
         function renderStore() {
             const grid = document.getElementById('store-grid');
+            if (!grid) return;
             const q = (document.getElementById('store-search')?.value || '').trim().toLowerCase();
+            const sortBy = document.getElementById('store-sort')?.value || 'default';
             const plan = state.merchant?.plan || 'free';
 
-            const list = state.products.filter(p => {
+            let list = state.products.filter(p => {
                 const mCat = state.selectedCategory === 'all' || p.category === state.selectedCategory;
                 const mQ = !q || (p.name || '').toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
-                return mCat && mQ;
+                const mFav = !state.onlyFavs || state.favorites.includes(p.id);
+                const isInstant = p.delivery_type === 'instant';
+                const stock = state.stockMap[p.id] ?? 0;
+                const mStock = !state.onlyInStock || !isInstant || stock > 0;
+                return mCat && mQ && mFav && mStock;
             });
 
+            if (sortBy === 'price_asc') {
+                list = [...list].sort((a, b) => computePrice(a, plan) - computePrice(b, plan));
+            } else if (sortBy === 'price_desc') {
+                list = [...list].sort((a, b) => computePrice(b, plan) - computePrice(a, plan));
+            }
+
             if (list.length === 0) {
-                grid.innerHTML = `<div class="col-span-full p-10 rounded-3xl lux-card text-center text-xs text-sage">لا توجد منتجات متوفرة مطابقة حالياً.</div>`;
+                grid.innerHTML = `<div class="col-span-full p-10 rounded-3xl lux-card text-center text-xs text-sage">لا توجد منتجات متوفرة مطابقة لخيارات التصفية الحالية.</div>`;
                 return;
             }
 
@@ -1907,38 +2412,53 @@
                 const isInstant = p.delivery_type === 'instant';
                 const stock = state.stockMap[p.id] ?? 0;
                 const outOfStock = isInstant && stock === 0;
+                const isFav = state.favorites.includes(p.id);
+                const displayPrice = state.hideBalance ? '•••' : price.toFixed(2);
+                const displayVip = state.hideBalance ? '•••' : vipPrice.toFixed(2);
 
                 return `
-                    <div class="p-5 rounded-2xl lux-card flex flex-col justify-between gap-4">
+                    <div class="p-4 sm:p-5 rounded-2xl lux-card flex flex-col justify-between gap-4">
                         <div>
                             <div class="flex items-center justify-between gap-2 text-[10px] mb-3">
                                 <span class="px-2.5 py-1 rounded-lg bg-obsidian text-sage border border-gold/12 inline-flex items-center gap-1">
                                     ${icon(isGames ? 'gamepad' : 'layers', 'w-3 h-3 text-gold')}
                                     <span>${isGames ? 'البطاقات والألعاب' : 'الاشتراكات'}</span>
                                 </span>
-                                ${isInstant ? `
-                                    <span class="px-2 py-0.5 rounded-md ${outOfStock ? 'bg-red-500/10 text-red-400 border border-red-400/25' : 'bg-emeraldAccent/12 text-emeraldAccent border border-emeraldAccent/25'} inline-flex items-center gap-1 tabular-nums">
-                                        ${icon('zap', 'w-3 h-3')}
-                                        <span>${outOfStock ? 'نفد المخزون' : `تسليم فوري (${stock})`}</span>
-                                    </span>
-                                ` : `
-                                    <span class="px-2 py-0.5 rounded-md bg-obsidian text-sage border border-gold/12 inline-flex items-center gap-1">
-                                        ${icon('clock', 'w-3 h-3 text-goldLight')}
-                                        <span>تنفيذ سريع</span>
-                                    </span>
-                                `}
+                                <div class="flex items-center gap-1.5">
+                                    ${isInstant ? `
+                                        <span class="px-2 py-0.5 rounded-md ${outOfStock ? 'bg-red-500/10 text-red-400 border border-red-400/25' : 'bg-emeraldAccent/12 text-emeraldAccent border border-emeraldAccent/25'} inline-flex items-center gap-1 tabular-nums">
+                                            ${icon('zap', 'w-3 h-3')}
+                                            <span>${outOfStock ? 'نفد المخزون' : `فوري (${stock})`}</span>
+                                        </span>
+                                    ` : `
+                                        <span class="px-2 py-0.5 rounded-md bg-obsidian text-sage border border-gold/12 inline-flex items-center gap-1">
+                                            ${icon('clock', 'w-3 h-3 text-goldLight')}
+                                            <span>تنفيذ سريع</span>
+                                        </span>
+                                    `}
+                                    <button type="button" onclick="toggleFavorite(${p.id})" title="تثبيت في المفضلة" class="w-6 h-6 rounded-lg bg-obsidian border border-gold/15 flex items-center justify-center cursor-pointer ${isFav ? 'text-goldBright' : 'text-sage hover:text-goldLight'}">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    </button>
+                                </div>
                             </div>
-                            <h3 class="text-sm font-bold text-ink leading-snug mb-1.5">${escapeHtml(p.name)}</h3>
-                            ${p.description ? `<p class="text-xs text-sage leading-relaxed mb-3 line-clamp-2">${escapeHtml(p.description)}</p>` : '<div class="mb-3"></div>'}
+
+                            <div class="flex items-start gap-3 mb-3">
+                                ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="" loading="lazy" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover border border-gold/20 shrink-0 bg-obsidian">` : ''}
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="text-sm font-bold text-ink leading-snug">${escapeHtml(p.name)}</h3>
+                                    ${p.description ? `<p class="text-xs text-sage leading-relaxed mt-1 line-clamp-2">${escapeHtml(p.description)}</p>` : ''}
+                                </div>
+                            </div>
+
                             <div class="p-3.5 rounded-xl bg-obsidian/90 border border-gold/12 tabular-nums">
                                 <div class="flex items-baseline justify-between">
                                     <span class="text-[11px] text-sage">سعر الجملة</span>
-                                    <span class="text-lg font-bold text-goldBright">${price.toFixed(2)} <span class="text-[10px] font-normal text-sage">ر.س</span></span>
+                                    <span class="text-lg font-bold text-goldBright">${displayPrice} <span class="text-[10px] font-normal text-sage">ر.س</span></span>
                                 </div>
                                 ${plan !== 'vip' && price > vipPrice ? `
                                     <div class="flex items-center justify-between text-[10px] text-emeraldAccent mt-1.5 pt-1.5 border-t border-gold/10">
-                                        <span>سعر VIP: ${vipPrice.toFixed(2)} ر.س</span>
-                                        <span class="text-goldLight">وفر ${(price - vipPrice).toFixed(2)} ر.س</span>
+                                        <span>سعر VIP: ${displayVip} ر.س</span>
+                                        <span class="text-goldLight font-semibold">وفّر ${(price - vipPrice).toFixed(2)} ر.س</span>
                                     </div>
                                 ` : ''}
                             </div>
@@ -2024,7 +2544,7 @@
         }
 
         // ==========================================================
-        // 10. ORDERS & INVOICES
+        // 10. ORDERS, REORDER, EXPORT & INVOICES
         // ==========================================================
         async function loadMerchantOrders() {
             if (!state.merchant) return;
@@ -2060,6 +2580,7 @@
                     refunded: { t: 'مسترجع', i: 'xCircle', c: 'text-red-400 border-red-400/25 bg-red-500/10' }
                 };
                 const st = stMap[o.status] || stMap.pending;
+                const canReorder = state.products.some(p => p.id === o.product_id);
                 return `
                     <div class="p-4 rounded-2xl bg-obsidian/90 border border-gold/12 space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -2071,14 +2592,15 @@
                                 </div>
                                 <div class="text-[11px] text-sage tabular-nums">${Number(o.unit_price).toFixed(2)} ر.س • ${formatDate(o.created_at)}</div>
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${canReorder ? `<button onclick="openPurchaseModal(${o.product_id})" class="px-3 py-1.5 rounded-lg border border-gold/30 bg-gold/10 text-xs text-goldLight inline-flex items-center gap-1 cursor-pointer">${icon('repeat', 'w-3.5 h-3.5')}<span>إعادة الطلب</span></button>` : ''}
                                 <button onclick="openInvoiceModal(${o.id})" class="px-3 py-1.5 rounded-lg border border-gold/20 hover:border-gold text-xs text-sage hover:text-goldLight inline-flex items-center gap-1 cursor-pointer">
                                     ${icon('receipt', 'w-3.5 h-3.5')}
-                                    <span>عرض الفاتورة</span>
+                                    <span>الفاتورة</span>
                                 </button>
                                 <button onclick="openSupportWhatsApp('مرحباً، أستفسر عن الطلب رقم #${o.id}')" class="px-3 py-1.5 rounded-lg border border-emeraldAccent/25 text-xs text-emeraldAccent inline-flex items-center gap-1 cursor-pointer">
                                     ${icon('headphones', 'w-3.5 h-3.5')}
-                                    <span>دعم الطلب</span>
+                                    <span>الدعم</span>
                                 </button>
                             </div>
                         </div>
@@ -2091,6 +2613,20 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function exportCompletedCodes() {
+            const withCodes = state.orders.filter(o => o.delivered_code);
+            if (!withCodes.length) return showToast('لا توجد أكواد مسلمة لتصديرها حالياً', 'info');
+            const lines = withCodes.map(o => `#${o.id} | ${o.products?.name || 'منتج'} | ${o.delivered_code} | ${formatDate(o.created_at)}`);
+            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `serv-codes-${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast(`تم تصدير ${withCodes.length} كود بنجاح`, 'success');
         }
 
         function openInvoiceModal(orderId) {
@@ -2215,7 +2751,6 @@
 
             const gc = state.pricingRules.games_cards || DEFAULT_PRICING_RULES.games_cards;
             const sub = state.pricingRules.subscriptions || DEFAULT_PRICING_RULES.subscriptions;
-
             const descMap = {
                 free: `+${gc.free_markup}% للبطاقات والألعاب • +${sub.free_markup} ر.س للاشتراكات`,
                 trader: `+${gc.trader_markup}% للبطاقات والألعاب • +${sub.trader_markup} ر.س للاشتراكات`,
@@ -2286,18 +2821,22 @@
         }
 
         // ==========================================================
-        // 13. UNIFIED ADMIN DASHBOARD (SECURE RPC)
+        // 13. UNIFIED ADMIN DASHBOARD + INTEGRATED FAZERCARDS API
         // ==========================================================
         function switchAdminSubTab(sub) {
             state.activeAdminSubTab = sub;
             document.querySelectorAll('.admin-sub-panel').forEach(el => el.classList.add('hidden'));
             document.getElementById(`admin-sub-${sub}`)?.classList.remove('hidden');
             document.querySelectorAll('.admin-sub-btn').forEach(btn => {
-                const active = btn.getAttribute('data-asub') === sub;
+                const key = btn.getAttribute('data-asub');
+                const active = key === sub;
                 btn.className = active
                     ? 'admin-sub-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-gold text-obsidian transition cursor-pointer flex items-center gap-1.5'
-                    : 'admin-sub-btn shrink-0 px-4 py-2 rounded-xl text-xs bg-emeraldCard text-sage border border-gold/15 transition cursor-pointer flex items-center gap-1.5';
+                    : (key === 'supplier'
+                        ? 'admin-sub-btn shrink-0 px-4 py-2 rounded-xl text-xs bg-emeraldCard text-goldLight border border-gold/30 transition cursor-pointer flex items-center gap-1.5'
+                        : 'admin-sub-btn shrink-0 px-4 py-2 rounded-xl text-xs bg-emeraldCard text-sage border border-gold/15 transition cursor-pointer flex items-center gap-1.5');
             });
+            if (sub === 'supplier') fzInitSupplierTab();
         }
 
         async function loadAdminData() {
@@ -2336,7 +2875,7 @@
                 ordBadge.textContent = pendingOrds.length;
                 ordBadge.classList.toggle('hidden', pendingOrds.length === 0);
 
-                // 1. Deposits
+                // Deposits
                 document.getElementById('admin-deposits-list').innerHTML = pendingDeps.length === 0
                     ? `<div class="py-8 text-center text-xs text-sage">لا توجد طلبات شحن معلقة حالياً.</div>`
                     : pendingDeps.map(d => `
@@ -2355,7 +2894,7 @@
                         </div>
                     `).join('');
 
-                // 2. Pending Orders
+                // Pending Orders
                 document.getElementById('admin-pending-orders-list').innerHTML = pendingOrds.length === 0
                     ? `<div class="py-8 text-center text-xs text-sage">لا توجد طلبات قيد التجهيز حالياً.</div>`
                     : pendingOrds.map(o => `
@@ -2381,7 +2920,7 @@
                         </div>
                     `).join('');
 
-                // 3. Products & Bulk Dropdown
+                // Products & Bulk Dropdown
                 const bulkSel = document.getElementById('bulk-product-select');
                 bulkSel.innerHTML = allProds.length === 0
                     ? `<option value="">أضف منتجاً أولاً</option>`
@@ -2391,11 +2930,14 @@
                     ? `<div class="py-6 text-center text-xs text-sage">لم تتم إضافة منتجات بعد.</div>`
                     : allProds.map(p => `
                         <div class="p-3.5 rounded-2xl bg-obsidian/90 border border-gold/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <div class="text-sm font-semibold text-ink">${escapeHtml(p.name)}</div>
-                                <div class="text-xs text-sage tabular-nums mt-0.5">التكلفة: ${Number(p.cost_price).toFixed(2)} ر.س • المخزون: <span class="text-goldLight font-semibold">${state.stockMap[p.id] ?? 0}</span></div>
+                            <div class="flex items-center gap-3 min-w-0">
+                                ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="" onerror="this.style.display='none'" class="w-10 h-10 rounded-lg object-cover border border-gold/20 shrink-0">` : ''}
+                                <div class="min-w-0">
+                                    <div class="text-sm font-semibold text-ink truncate">${escapeHtml(p.name)} ${p.supplier && p.supplier !== 'local' ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-gold/15 text-goldLight font-monoCode">${escapeHtml(p.supplier)}</span>` : ''}</div>
+                                    <div class="text-xs text-sage tabular-nums mt-0.5">التكلفة: ${Number(p.cost_price).toFixed(2)} ر.س ${p.cost_usd ? `($${Number(p.cost_usd).toFixed(2)})` : ''} • المخزون: <span class="text-goldLight font-semibold">${state.stockMap[p.id] ?? 0}</span></div>
+                                </div>
                             </div>
-                            <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
                                 <input id="edit-cost-${p.id}" type="number" step="0.01" value="${p.cost_price}" class="w-20 px-2 py-1 rounded-lg bg-emeraldDeep border border-gold/20 text-xs text-ink tabular-nums">
                                 <button onclick="adminUpdateProductCost(${p.id})" class="px-2.5 py-1.5 rounded-lg border border-gold/30 text-goldLight text-xs cursor-pointer">حفظ السعر</button>
                                 <button onclick="adminToggleProduct(${p.id}, ${!p.is_active})" class="px-3 py-1.5 rounded-lg border text-xs cursor-pointer ${p.is_active ? 'border-emeraldAccent/35 text-emeraldAccent' : 'border-sage/30 text-sage'}">${p.is_active ? 'نشط' : 'موقوف'}</button>
@@ -2403,7 +2945,7 @@
                         </div>
                     `).join('');
 
-                // 4. Pricing Rules
+                // Pricing Rules
                 const rules = rulesRes.data?.length ? rulesRes.data : Object.values(DEFAULT_PRICING_RULES);
                 document.getElementById('admin-pricing-rules').innerHTML = rules.map(r => {
                     const title = r.category === 'games_cards' ? 'البطاقات والألعاب (نسبة %)' : 'الاشتراكات والتطبيقات (مبلغ ثابت ر.س)';
@@ -2600,11 +3142,208 @@
         }
 
         // ==========================================================
-        // 14. UTILITIES (ERROR TRANSLATOR, TOAST, CLIPBOARD)
+        // 14. INTEGRATED FAZERCARDS SUPPLIER ENGINE
+        // ==========================================================
+        async function fzCallSync(payload) {
+            const { data, error } = await sb.functions.invoke('fazercards-sync', { body: payload });
+            if (error) {
+                let msg = error.message || 'فشل الاتصال بدالة المزامنة';
+                try {
+                    if (error.context && typeof error.context.json === 'function') {
+                        const j = await error.context.json();
+                        if (j?.error) msg = j.error;
+                    }
+                } catch {}
+                if (/subscription_inactive/i.test(msg)) {
+                    msg = 'اشتراكك في FazerCards غير مفعّل (subscription_inactive). فعّل إحدى الباقات لديهم لتعمل الـ API.';
+                }
+                throw new Error(msg);
+            }
+            if (!data?.ok) throw new Error(data?.error || 'استجابة غير صالحة من الخادم');
+            return data;
+        }
+
+        function fzSetStatus(msg, type = 'ok') {
+            const el = document.getElementById('fz-status');
+            if (!el) return;
+            if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+            el.className = type === 'err'
+                ? 'p-3 rounded-xl text-xs font-medium bg-red-500/15 text-red-400 border border-red-400/30'
+                : 'p-3 rounded-xl text-xs font-medium bg-emeraldAccent/15 text-emeraldAccent border border-emeraldAccent/30';
+            el.textContent = msg;
+        }
+
+        function fzUpdateRatePreview() {
+            const rate = Number(document.getElementById('fz-rate-input')?.value || state.fz.rate || 3.82);
+            const prev = document.getElementById('fz-rate-preview');
+            if (prev) prev.textContent = `مثال تكلفة: بطاقة 10$ = ${(10 * rate).toFixed(2)} ر.س`;
+        }
+
+        async function fzInitSupplierTab() {
+            try {
+                const { data: cfg } = await sb.from('supplier_settings').select('usd_to_sar').eq('supplier', 'fazercards').maybeSingle();
+                if (cfg?.usd_to_sar) {
+                    state.fz.rate = Number(cfg.usd_to_sar);
+                    const inp = document.getElementById('fz-rate-input');
+                    if (inp) inp.value = state.fz.rate;
+                    fzUpdateRatePreview();
+                }
+                const { data: rules } = await sb.from('pricing_rules').select('category');
+                const cats = (rules || []).map(r => r.category).filter(Boolean);
+                const sel = document.getElementById('fz-target-cat');
+                if (sel && cats.length) {
+                    const labels = { games_cards: 'البطاقات والألعاب (games_cards)', subscriptions: 'الاشتراكات والتطبيقات (subscriptions)' };
+                    sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(labels[c] || c)}</option>`).join('');
+                }
+            } catch {}
+
+            fzRefreshBalance();
+            if (!state.fz.loadedOnce) {
+                state.fz.loadedOnce = true;
+                fzLoadCategories(true);
+            }
+        }
+
+        async function fzRefreshBalance() {
+            const el = document.getElementById('fz-balance-val');
+            if (el) el.textContent = '...';
+            try {
+                const res = await fzCallSync({ action: 'balance' });
+                if (el) el.textContent = `$${Number(res.balance || 0).toFixed(2)}`;
+            } catch (e) {
+                if (el) el.textContent = 'خطأ';
+                fzSetStatus(e.message, 'err');
+            }
+        }
+
+        async function fzSaveRate() {
+            const val = Number(document.getElementById('fz-rate-input')?.value);
+            const btn = document.getElementById('fz-save-rate');
+            if (!val || val <= 0) return fzSetStatus('أدخل سعر صرف صحيح', 'err');
+            setButtonLoading(btn, true, 'حفظ...');
+            try {
+                const { error } = await sb.from('supplier_settings').upsert({
+                    supplier: 'fazercards', usd_to_sar: val, updated_at: new Date().toISOString()
+                });
+                if (error) throw error;
+                state.fz.rate = val;
+                fzUpdateRatePreview();
+                fzSetStatus(`تم حفظ سعر الصرف: 1$ = ${val} ر.س`, 'ok');
+                showToast(`تم حفظ سعر الصرف (${val} ر.س)`, 'success');
+            } catch (e) {
+                fzSetStatus(e.message || 'فشل حفظ سعر الصرف', 'err');
+            } finally {
+                setButtonLoading(btn, false, 'حفظ');
+            }
+        }
+
+        function fzSetKind(kind) {
+            state.fz.kind = kind;
+            state.fz.items = [];
+            state.fz.nextCursor = null;
+            document.querySelectorAll('.fz-kind-btn').forEach(btn => {
+                const active = btn.getAttribute('data-fz-kind') === kind;
+                btn.className = active
+                    ? 'fz-kind-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-gold text-obsidian transition cursor-pointer'
+                    : 'fz-kind-btn py-2.5 px-2 rounded-xl text-xs bg-obsidian text-sage border border-gold/15 transition cursor-pointer';
+            });
+            fzLoadCategories(true);
+        }
+
+        async function fzLoadCategories(reset = true) {
+            const loadBtn = document.getElementById('fz-load-cats');
+            const moreBtn = document.getElementById('fz-load-more');
+            setButtonLoading(loadBtn, true, 'جاري الجلب...');
+            if (moreBtn) moreBtn.disabled = true;
+            fzSetStatus('');
+            try {
+                const payload = { action: 'list_categories', kind: state.fz.kind };
+                if (!reset && state.fz.nextCursor) payload.cursor = state.fz.nextCursor;
+                const res = await fzCallSync(payload);
+                state.fz.items = reset ? (res.items || []) : state.fz.items.concat(res.items || []);
+                state.fz.nextCursor = res.meta?.next_cursor || null;
+                state.fz.hasMore = Boolean(res.meta?.has_more);
+                fzRenderList();
+                fzSetStatus(`تم جلب ${state.fz.items.length} قسم متاح من FazerCards`, 'ok');
+            } catch (e) {
+                fzSetStatus(e.message, 'err');
+            } finally {
+                setButtonLoading(loadBtn, false, 'جلب الأقسام');
+                if (moreBtn) moreBtn.disabled = false;
+            }
+        }
+
+        function fzRenderList() {
+            const listEl = document.getElementById('fz-list');
+            if (!listEl) return;
+            const q = (document.getElementById('fz-search')?.value || '').trim().toLowerCase();
+            const filtered = !q
+                ? state.fz.items
+                : state.fz.items.filter(it => `${it.name} ${it.region || ''} ${it.platform || ''} ${it.id}`.toLowerCase().includes(q));
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<div class="p-6 rounded-2xl bg-obsidian/70 border border-gold/10 text-center text-xs text-sage">لا توجد أقسام مطابقة — جرّب كلمة بحث أخرى أو اضغط «جلب الأقسام».</div>`;
+            } else {
+                listEl.innerHTML = filtered.map(it => `
+                    <div class="p-3.5 rounded-2xl bg-obsidian/90 border border-gold/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            ${it.image_url ? `<img src="${escapeHtml(it.image_url)}" alt="" loading="lazy" onerror="this.style.display='none'" class="w-10 h-10 rounded-lg object-cover border border-gold/20 shrink-0 bg-emeraldDeep">` : ''}
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs sm:text-sm font-bold text-ink truncate" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</div>
+                                <div class="flex items-center gap-1.5 flex-wrap text-[10px] text-sage mt-1">
+                                    ${it.region ? `<span class="px-1.5 py-0.5 rounded bg-gold/12 text-goldLight font-monoCode">${escapeHtml(it.region)}</span>` : ''}
+                                    ${it.platform ? `<span class="px-1.5 py-0.5 rounded bg-emeraldAccent/12 text-emeraldAccent font-monoCode">${escapeHtml(it.platform)}</span>` : ''}
+                                    <span class="font-monoCode">ID: ${escapeHtml(it.id)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" data-fz-sync="${escapeHtml(it.id)}" onclick="fzSyncCategory(this.dataset.fzSync, this)" class="px-3.5 py-2 rounded-xl border border-emeraldAccent/35 bg-emeraldAccent/12 hover:bg-emeraldAccent hover:text-obsidian text-emeraldAccent text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer">
+                            ${icon('download', 'w-3.5 h-3.5')}
+                            <span>سحب / تحديث</span>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            const moreBtn = document.getElementById('fz-load-more');
+            if (moreBtn) moreBtn.classList.toggle('hidden', !(state.fz.hasMore && state.fz.nextCursor));
+        }
+
+        async function fzSyncCategory(categoryId, btn) {
+            const targetCategory = document.getElementById('fz-target-cat')?.value;
+            const rate = Number(document.getElementById('fz-rate-input')?.value || state.fz.rate || 3.82);
+            if (!targetCategory) return fzSetStatus('اختر القسم المستهدف في متجرك أولاً', 'err');
+
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner"></span><span>جاري السحب...</span>`;
+            fzSetStatus('');
+            try {
+                const res = await fzCallSync({
+                    action: 'sync_category',
+                    kind: state.fz.kind,
+                    category_id: categoryId,
+                    target_category: targetCategory,
+                    usd_to_sar: rate
+                });
+                btn.innerHTML = `${icon('check', 'w-3.5 h-3.5')}<span>تم (${res.synced})</span>`;
+                fzSetStatus(`تم استيراد وتحديث ${res.synced} منتج داخل قسم "${targetCategory}" بسعر صرف ${res.usd_to_sar} ر.س.`, 'ok');
+                showToast(`تم سحب ${res.synced} منتج بنجاح`, 'success');
+                await refreshAllData(true);
+            } catch (e) {
+                btn.innerHTML = origHtml;
+                fzSetStatus(e.message, 'err');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // ==========================================================
+        // 15. UTILITIES (ERROR TRANSLATOR, TOAST, CLIPBOARD)
         // ==========================================================
         function translateError(err) {
             const msg = String(err?.message || err || '').toLowerCase();
-            if (msg.includes('could not find the function') || msg.includes('function') && msg.includes('does not exist') || err?.code === 'PGRST202' || err?.code === '42883') {
+            if (msg.includes('could not find the function') || (msg.includes('function') && msg.includes('does not exist')) || err?.code === 'PGRST202' || err?.code === '42883') {
                 return 'يرجى تشغيل كود الحماية (SQL) في Supabase أولاً لتفعيل العمليات الآمنة';
             }
             if (msg.includes('insufficient')) return 'رصيد المحفظة غير كافٍ لإتمام العملية';
@@ -2684,462 +3423,5 @@
 
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
-<!-- ==================== FAZERCARDS ADMIN PANEL ==================== -->
-<script>
-(function () {
-  // إذا كان ملف موقعك يعرّف عميل Supabase داخل نطاق مغلق، ضع القيمتين هنا كخيار احتياطي فقط:
-  const FZ_FALLBACK_URL = "";
-  const FZ_FALLBACK_ANON = "";
-
-  function findSupabaseClient() {
-    try { if (typeof sb !== "undefined" && sb?.from) return sb; } catch (_) {}
-    try { if (typeof supabaseClient !== "undefined" && supabaseClient?.from) return supabaseClient; } catch (_) {}
-    try { if (typeof _supabase !== "undefined" && _supabase?.from) return _supabase; } catch (_) {}
-    try { if (typeof client !== "undefined" && client?.from) return client; } catch (_) {}
-    try { if (typeof db !== "undefined" && db?.from) return db; } catch (_) {}
-    try { if (typeof supabase !== "undefined" && typeof supabase?.from === "function") return supabase; } catch (_) {}
-    if (window.sb?.from) return window.sb;
-    if (window.supabaseClient?.from) return window.supabaseClient;
-    if (FZ_FALLBACK_URL && FZ_FALLBACK_ANON && window.supabase?.createClient) {
-      return window.supabase.createClient(FZ_FALLBACK_URL, FZ_FALLBACK_ANON);
-    }
-    return null;
-  }
-
-  function esc(str) {
-    return String(str ?? "").replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
-  }
-
-  const ICONS = {
-    sync: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
-    close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
-    wallet: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`,
-    search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
-    download: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`
-  };
-
-  function injectStyles() {
-    if (document.getElementById("fz-admin-styles")) return;
-    const style = document.createElement("style");
-    style.id = "fz-admin-styles";
-    style.textContent = `
-      #fz-fab {
-        position: fixed; left: 16px; bottom: 20px; z-index: 9998;
-        display: inline-flex; align-items: center; gap: 8px;
-        background: linear-gradient(135deg, #07291D, #0D3D2B);
-        color: #F0C455; border: 1px solid rgba(240,196,85,.45);
-        padding: 11px 16px; border-radius: 999px; cursor: pointer;
-        font-family: inherit; font-size: 13px; font-weight: 700;
-        box-shadow: 0 10px 28px rgba(0,0,0,.45);
-        transition: transform .18s ease, box-shadow .18s ease;
-      }
-      #fz-fab:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(0,0,0,.55); }
-      #fz-backdrop {
-        position: fixed; inset: 0; z-index: 9999; display: none;
-        background: rgba(2, 12, 8, .78); backdrop-filter: blur(6px);
-        align-items: center; justify-content: center; padding: 12px;
-        direction: rtl; font-family: inherit;
-      }
-      #fz-backdrop.open { display: flex; }
-      #fz-modal {
-        width: 100%; max-width: 760px; max-height: 90vh;
-        background: #051E15; color: #ECFDF5;
-        border: 1px solid rgba(240,196,85,.28); border-radius: 18px;
-        display: flex; flex-direction: column; overflow: hidden;
-        box-shadow: 0 24px 60px rgba(0,0,0,.65);
-      }
-      .fz-head {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,.08);
-        background: rgba(16,185,129,.06);
-      }
-      .fz-head h3 { margin: 0; font-size: 16px; color: #F0C455; display: flex; align-items: center; gap: 8px; }
-      .fz-icon-btn {
-        background: rgba(255,255,255,.06); color: #D1FAE5; border: 1px solid rgba(255,255,255,.1);
-        border-radius: 10px; width: 34px; height: 34px; cursor: pointer;
-        display: inline-flex; align-items: center; justify-content: center;
-      }
-      .fz-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-      .fz-top-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-      .fz-card {
-        background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.09);
-        border-radius: 12px; padding: 12px;
-      }
-      .fz-label { font-size: 12px; color: #9CA3AF; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-      .fz-row { display: flex; align-items: center; gap: 8px; }
-      .fz-balance { font-size: 20px; font-weight: 800; color: #10B981; direction: ltr; }
-      .fz-input, .fz-select {
-        width: 100%; background: #03140E; color: #ECFDF5;
-        border: 1px solid rgba(255,255,255,.14); border-radius: 10px;
-        padding: 9px 12px; font-size: 13px; font-family: inherit; outline: none;
-      }
-      .fz-input:focus, .fz-select:focus { border-color: #F0C455; }
-      .fz-btn {
-        background: #F0C455; color: #051E15; border: none; border-radius: 10px;
-        padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
-        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-        white-space: nowrap; font-family: inherit;
-      }
-      .fz-btn:disabled { opacity: .55; cursor: not-allowed; }
-      .fz-btn-sec {
-        background: rgba(16,185,129,.15); color: #34D399;
-        border: 1px solid rgba(16,185,129,.35);
-      }
-      .fz-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-      .fz-tab {
-        flex: 1; min-width: 110px; padding: 9px 12px; border-radius: 10px;
-        background: rgba(255,255,255,.04); color: #D1FAE5;
-        border: 1px solid rgba(255,255,255,.1); cursor: pointer;
-        font-family: inherit; font-size: 13px; font-weight: 600;
-      }
-      .fz-tab.active {
-        background: rgba(240,196,85,.14); color: #F0C455; border-color: rgba(240,196,85,.5);
-      }
-      .fz-status {
-        font-size: 12.5px; padding: 9px 12px; border-radius: 10px; display: none;
-      }
-      .fz-status.ok { display: block; background: rgba(16,185,129,.14); color: #6EE7B7; border: 1px solid rgba(16,185,129,.3); }
-      .fz-status.err { display: block; background: rgba(239,68,68,.14); color: #FCA5A5; border: 1px solid rgba(239,68,68,.3); }
-      .fz-list { display: flex; flex-direction: column; gap: 8px; }
-      .fz-item {
-        display: flex; align-items: center; justify-content: space-between; gap: 10px;
-        background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08);
-        border-radius: 12px; padding: 10px 12px;
-      }
-      .fz-item-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-      .fz-thumb {
-        width: 40px; height: 40px; border-radius: 8px; object-fit: cover;
-        background: rgba(255,255,255,.06); flex-shrink: 0;
-      }
-      .fz-item-title { font-size: 13.5px; font-weight: 700; color: #F9FAFB; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .fz-item-meta { font-size: 11.5px; color: #9CA3AF; margin-top: 2px; }
-      .fz-badge {
-        display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px;
-        background: rgba(240,196,85,.12); color: #F0C455; margin-inline-end: 5px;
-      }
-      @media (max-width: 560px) {
-        .fz-item { flex-direction: column; align-items: stretch; }
-        .fz-item .fz-btn { width: 100%; }
-      }
-    `;
-    document.head.appendChild(style);
-  }
-
-  let mounted = false;
-  let sbClient = null;
-  const state = {
-    kind: "gift_card",
-    items: [],
-    nextCursor: null,
-    hasMore: false,
-    categories: [],
-    rate: 3.82
-  };
-
-  async function callSync(payload) {
-    const { data, error } = await sbClient.functions.invoke("fazercards-sync", { body: payload });
-    if (error) {
-      let msg = error.message || "فشل الاتصال بدالة المزامنة";
-      try {
-        if (error.context && typeof error.context.json === "function") {
-          const j = await error.context.json();
-          if (j?.error) msg = j.error;
-        }
-      } catch (_) {}
-      if (/subscription_inactive/i.test(msg)) {
-        msg = "اشتراكك في FazerCards غير مفعّل (subscription_inactive). فعّل إحدى الباقات لديهم لتعمل الـ API.";
-      }
-      throw new Error(msg);
-    }
-    if (!data?.ok) throw new Error(data?.error || "استجابة غير صالحة من الخادم");
-    return data;
-  }
-
-  function showStatus(msg, type = "ok") {
-    const el = document.getElementById("fz-status");
-    if (!el) return;
-    el.className = `fz-status ${type}`;
-    el.textContent = msg;
-  }
-
-  function clearStatus() {
-    const el = document.getElementById("fz-status");
-    if (el) { el.className = "fz-status"; el.textContent = ""; }
-  }
-
-  async function refreshBalance() {
-    const el = document.getElementById("fz-balance-val");
-    if (el) el.textContent = "...";
-    try {
-      const res = await callSync({ action: "balance" });
-      if (el) el.textContent = `$${Number(res.balance || 0).toFixed(2)}`;
-    } catch (e) {
-      if (el) el.textContent = "خطأ";
-      showStatus(e.message, "err");
-    }
-  }
-
-  async function loadInitialConfig() {
-    // 1. سعر الصرف من supplier_settings
-    const { data: cfg } = await sbClient
-      .from("supplier_settings")
-      .select("usd_to_sar")
-      .eq("supplier", "fazercards")
-      .maybeSingle();
-    if (cfg?.usd_to_sar) {
-      state.rate = Number(cfg.usd_to_sar);
-      const rateInput = document.getElementById("fz-rate-input");
-      if (rateInput) rateInput.value = state.rate;
-    }
-
-    // 2. أقسام متجرك من pricing_rules
-    const { data: rules } = await sbClient.from("pricing_rules").select("category");
-    state.categories = (rules || []).map((r) => r.category).filter(Boolean);
-    const sel = document.getElementById("fz-target-cat");
-    if (sel) {
-      if (state.categories.length) {
-        sel.innerHTML = state.categories
-          .map((c) => `<option value="${esc(c)}">${esc(c)}</option>`)
-          .join("");
-      } else {
-        sel.innerHTML = `<option value="gift_cards">gift_cards</option>`;
-      }
-    }
-  }
-
-  async function saveRate() {
-    const input = document.getElementById("fz-rate-input");
-    const btn = document.getElementById("fz-save-rate");
-    const val = Number(input?.value);
-    if (!val || val <= 0) return showStatus("أدخل سعر صرف صحيح", "err");
-    btn.disabled = true;
-    try {
-      const { error } = await sbClient
-        .from("supplier_settings")
-        .upsert({ supplier: "fazercards", usd_to_sar: val, updated_at: new Date().toISOString() });
-      if (error) throw error;
-      state.rate = val;
-      showStatus(`تم حفظ سعر الصرف: 1$ = ${val} ريال`, "ok");
-    } catch (e) {
-      showStatus(e.message || "فشل حفظ سعر الصرف", "err");
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  function renderList() {
-    const listEl = document.getElementById("fz-list");
-    const q = (document.getElementById("fz-search")?.value || "").trim().toLowerCase();
-    const filtered = !q
-      ? state.items
-      : state.items.filter((it) =>
-          `${it.name} ${it.region || ""} ${it.platform || ""} ${it.id}`.toLowerCase().includes(q)
-        );
-
-    if (!filtered.length) {
-      listEl.innerHTML = `<div class="fz-card" style="text-align:center;color:#9CA3AF;font-size:13px;">لا توجد أقسام مطابقة — اضغط "جلب الأقسام" أو غيّر كلمة البحث</div>`;
-    } else {
-      listEl.innerHTML = filtered.map((it) => `
-        <div class="fz-item">
-          <div class="fz-item-info">
-            ${it.image_url ? `<img class="fz-thumb" src="${esc(it.image_url)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}
-            <div style="min-width:0;flex:1;">
-              <div class="fz-item-title" title="${esc(it.name)}">${esc(it.name)}</div>
-              <div class="fz-item-meta">
-                ${it.region ? `<span class="fz-badge">${esc(it.region)}</span>` : ""}
-                ${it.platform ? `<span class="fz-badge">${esc(it.platform)}</span>` : ""}
-                <span>ID: ${esc(it.id)}</span>
-              </div>
-            </div>
-          </div>
-          <button type="button" class="fz-btn fz-btn-sec" data-sync-id="${esc(it.id)}">
-            ${ICONS.download} <span>سحب / تحديث</span>
-          </button>
-        </div>
-      `).join("");
-
-      listEl.querySelectorAll("[data-sync-id]").forEach((btn) => {
-        btn.addEventListener("click", () => syncCategory(btn.getAttribute("data-sync-id"), btn));
-      });
-    }
-
-    const moreBtn = document.getElementById("fz-load-more");
-    if (moreBtn) moreBtn.style.display = state.hasMore && state.nextCursor ? "inline-flex" : "none";
-  }
-
-  async function loadCategories(reset = true) {
-    const loadBtn = document.getElementById("fz-load-cats");
-    const moreBtn = document.getElementById("fz-load-more");
-    if (loadBtn) loadBtn.disabled = true;
-    if (moreBtn) moreBtn.disabled = true;
-    clearStatus();
-
-    try {
-      const payload = { action: "list_categories", kind: state.kind };
-      if (!reset && state.nextCursor) payload.cursor = state.nextCursor;
-      const res = await callSync(payload);
-      state.items = reset ? (res.items || []) : state.items.concat(res.items || []);
-      state.nextCursor = res.meta?.next_cursor || null;
-      state.hasMore = Boolean(res.meta?.has_more);
-      renderList();
-      showStatus(`تم جلب ${state.items.length} قسم من FazerCards`, "ok");
-    } catch (e) {
-      showStatus(e.message, "err");
-    } finally {
-      if (loadBtn) loadBtn.disabled = false;
-      if (moreBtn) moreBtn.disabled = false;
-    }
-  }
-
-  async function syncCategory(categoryId, btn) {
-    const targetCategory = document.getElementById("fz-target-cat")?.value;
-    const rate = Number(document.getElementById("fz-rate-input")?.value || state.rate || 3.82);
-    if (!targetCategory) return showStatus("اختر القسم المستهدف في متجرك أولاً", "err");
-
-    const oldHtml = btn.innerHTML;
-    btn.disabled = true;
-    btn.textContent = "جاري السحب...";
-    clearStatus();
-
-    try {
-      const res = await callSync({
-        action: "sync_category",
-        kind: state.kind,
-        category_id: categoryId,
-        target_category: targetCategory,
-        usd_to_sar: rate
-      });
-      btn.textContent = `تم (${res.synced})`;
-      showStatus(`تم استيراد وتحديث ${res.synced} منتج داخل قسم "${targetCategory}" بسعر صرف ${res.usd_to_sar} ريال.`, "ok");
-      // تحديث قائمة المنتجات في الصفحة إن وجدت دالة جاهزة
-      if (typeof window.loadProducts === "function") window.loadProducts();
-    } catch (e) {
-      btn.innerHTML = oldHtml;
-      showStatus(e.message, "err");
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  function mountUI() {
-    if (mounted) return;
-    mounted = true;
-    injectStyles();
-
-    const fab = document.createElement("button");
-    fab.id = "fz-fab";
-    fab.type = "button";
-    fab.innerHTML = `${ICONS.sync}<span>مورد FazerCards</span>`;
-
-    const backdrop = document.createElement("div");
-    backdrop.id = "fz-backdrop";
-    backdrop.innerHTML = `
-      <div id="fz-modal" role="dialog" aria-modal="true">
-        <div class="fz-head">
-          <h3>${ICONS.sync} استيراد منتجات FazerCards (API)</h3>
-          <button type="button" class="fz-icon-btn" id="fz-close" aria-label="إغلاق">${ICONS.close}</button>
-        </div>
-        <div class="fz-body">
-          <div class="fz-top-grid">
-            <div class="fz-card">
-              <div class="fz-label">${ICONS.wallet} رصيدك في FazerCards</div>
-              <div class="fz-row" style="justify-content:space-between;">
-                <span class="fz-balance" id="fz-balance-val">--</span>
-                <button type="button" class="fz-btn fz-btn-sec" id="fz-refresh-bal">${ICONS.sync} تحديث</button>
-              </div>
-            </div>
-            <div class="fz-card">
-              <div class="fz-label">سعر صرف الدولار (USD → SAR)</div>
-              <div class="fz-row">
-                <input type="number" step="0.01" id="fz-rate-input" class="fz-input" value="3.82" />
-                <button type="button" class="fz-btn" id="fz-save-rate">حفظ</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="fz-tabs" id="fz-tabs">
-            <button type="button" class="fz-tab active" data-kind="gift_card">بطاقات الهدايا</button>
-            <button type="button" class="fz-tab" data-kind="game_key">مفاتيح الألعاب</button>
-            <button type="button" class="fz-tab" data-kind="topup">شحن الألعاب (ID)</button>
-          </div>
-
-          <div class="fz-top-grid">
-            <div>
-              <div class="fz-label">حفظ المنتجات المستوردة داخل قسم (من قواعد التسعير):</div>
-              <select id="fz-target-cat" class="fz-select"></select>
-            </div>
-            <div>
-              <div class="fz-label">${ICONS.search} تصفية الأقسام</div>
-              <div class="fz-row">
-                <input type="text" id="fz-search" class="fz-input" placeholder="مثال: iTunes, Steam, PUBG..." />
-                <button type="button" class="fz-btn" id="fz-load-cats">جلب الأقسام</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="fz-status" class="fz-status"></div>
-          <div id="fz-list" class="fz-list"></div>
-          <button type="button" id="fz-load-more" class="fz-btn fz-btn-sec" style="display:none;align-self:center;">تحميل المزيد</button>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(fab);
-    document.body.appendChild(backdrop);
-
-    const openModal = async () => {
-      backdrop.classList.add("open");
-      await loadInitialConfig();
-      refreshBalance();
-      if (!state.items.length) loadCategories(true);
-    };
-
-    fab.addEventListener("click", openModal);
-    backdrop.querySelector("#fz-close").addEventListener("click", () => backdrop.classList.remove("open"));
-    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.remove("open"); });
-    backdrop.querySelector("#fz-refresh-bal").addEventListener("click", refreshBalance);
-    backdrop.querySelector("#fz-save-rate").addEventListener("click", saveRate);
-    backdrop.querySelector("#fz-load-cats").addEventListener("click", () => loadCategories(true));
-    backdrop.querySelector("#fz-load-more").addEventListener("click", () => loadCategories(false));
-    backdrop.querySelector("#fz-search").addEventListener("input", renderList);
-
-    backdrop.querySelectorAll(".fz-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        backdrop.querySelectorAll(".fz-tab").forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        state.kind = tab.getAttribute("data-kind");
-        state.items = [];
-        state.nextCursor = null;
-        loadCategories(true);
-      });
-    });
-  }
-
-  async function checkAndInit() {
-    sbClient = findSupabaseClient();
-    if (!sbClient) return;
-
-    const verifyAdmin = async () => {
-      const { data: { user } } = await sbClient.auth.getUser();
-      if (!user) return;
-      const { data: m } = await sbClient.from("merchants").select("is_admin").eq("id", user.id).maybeSingle();
-      if (m?.is_admin) mountUI();
-    };
-
-    await verifyAdmin();
-    sbClient.auth.onAuthStateChange(() => verifyAdmin());
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(checkAndInit, 400));
-  } else {
-    setTimeout(checkAndInit, 400);
-  }
-})();
-</script>
-<!-- ================== END FAZERCARDS ADMIN PANEL ================== -->
 </body>
 </html>
-
