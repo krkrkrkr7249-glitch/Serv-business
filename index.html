@@ -3633,5 +3633,59 @@
     }
 </script>
 <!-- ================== END FAZERCARDS AUTO-ORDER PATCH ================== -->
+<!-- ==================== FAZERCARDS FULL-SEARCH PATCH ==================== -->
+<script>
+    let fzLoadToken = 0;
+    async function fzLoadCategories(reset = true) {
+        const myToken = ++fzLoadToken;
+        const currentKind = state.fz.kind;
+        const loadBtn = document.getElementById('fz-load-cats');
+        const moreBtn = document.getElementById('fz-load-more');
+        setButtonLoading(loadBtn, true, 'جاري الجلب...');
+        if (moreBtn) moreBtn.disabled = true;
+        fzSetStatus('');
+
+        try {
+            if (reset) {
+                state.fz.items = [];
+                state.fz.nextCursor = null;
+                state.fz.hasMore = false;
+            }
+
+            let pages = 0;
+            const maxPages = 30;
+
+            do {
+                if (myToken !== fzLoadToken || state.fz.kind !== currentKind) return;
+                const payload = { action: 'list_categories', kind: currentKind };
+                if (state.fz.nextCursor) payload.cursor = state.fz.nextCursor;
+
+                const res = await fzCallSync(payload);
+                if (myToken !== fzLoadToken || state.fz.kind !== currentKind) return;
+
+                state.fz.items = state.fz.items.concat(res.items || []);
+                state.fz.nextCursor = res.meta?.next_cursor || null;
+                state.fz.hasMore = Boolean(res.meta?.has_more && state.fz.nextCursor);
+                pages++;
+
+                fzRenderList();
+                fzSetStatus(
+                    state.fz.hasMore
+                        ? `جاري تحميل جميع الأقسام... (${state.fz.items.length} قسم)`
+                        : `اكتمل جلب جميع الأقسام (${state.fz.items.length} قسم) — ابحث الآن بحرية`,
+                    'ok'
+                );
+            } while (state.fz.hasMore && pages < maxPages);
+        } catch (e) {
+            if (myToken === fzLoadToken) fzSetStatus(e.message, 'err');
+        } finally {
+            if (myToken === fzLoadToken) {
+                setButtonLoading(loadBtn, false, 'جلب الأقسام');
+                if (moreBtn) moreBtn.disabled = false;
+            }
+        }
+    }
+</script>
+<!-- ================== END FAZERCARDS FULL-SEARCH PATCH ================== -->
 </body>
 </html>
