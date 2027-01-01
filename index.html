@@ -4316,5 +4316,305 @@
 })();
 </script>
 <!-- ================== END SERV SUPER UPGRADE ================== -->
+<!-- ==================== SERV GLOBAL CATALOG PATCH (UNLIMITED PRODUCTS + ALL-TABS SYNC + REGIONS) ==================== -->
+<script>
+(function () {
+    state.storeRegion = 'all';
+
+    // 1. تحويل نصوص الواجهة من محلية إلى عالمية للتجار من كل الدول
+    function applyGlobalBrandingCopy() {
+        document.querySelectorAll('#landing-view span, #landing-view p').forEach(el => {
+            if (el.children.length === 0 && el.textContent.includes('في السعودية')) {
+                el.textContent = el.textContent.replace('في السعودية', 'حول العالم');
+            }
+        });
+    }
+
+    // 2. استخراج الدولة / المنطقة لكل منتج تلقائياً
+    function getProductRegion(p) {
+        const metaReg = String(p?.supplier_meta?.region || '').trim();
+        if (metaReg) return metaReg.toUpperCase();
+        const m = String(p?.name || '').match(/\(([A-Za-z]{2,10})\)/);
+        if (m && m[1]) return m[1].toUpperCase();
+        if (/global|worldwide|عالمي/i.test(p?.name || '')) return 'GLOBAL';
+        return 'OTHER';
+    }
+
+    const REGION_NAMES = {
+        GLOBAL: 'عالمي (Global)',
+        SA: 'السعودية (SA)',
+        US: 'أمريكا (US)',
+        AE: 'الإمارات (AE)',
+        KW: 'الكويت (KW)',
+        QA: 'قطر (QA)',
+        BH: 'البحرين (BH)',
+        OM: 'عُمان (OM)',
+        TR: 'تركيا (TR)',
+        EG: 'مصر (EG)',
+        EU: 'أوروبا (EU)',
+        UK: 'بريطانيا (UK)',
+        GB: 'بريطانيا (GB)',
+        CA: 'كندا (CA)',
+        AU: 'أستراليا (AU)',
+        BR: 'البرازيل (BR)',
+        MY: 'ماليزيا (MY)',
+        PH: 'الفلبين (PH)',
+        ID: 'إندونيسيا (ID)',
+        IN: 'الهند (IN)',
+        OTHER: 'مناطق أخرى'
+    };
+
+    function ensureGlobalRegionSelect() {
+        const sortSel = document.getElementById('store-sort');
+        if (!sortSel || !sortSel.parentElement) return;
+
+        let regSel = document.getElementById('store-region-filter');
+        if (!regSel) {
+            regSel = document.createElement('select');
+            regSel.id = 'store-region-filter';
+            regSel.className = 'px-2.5 py-1.5 rounded-lg text-xs bg-obsidian text-ink border border-gold/18 focus:border-gold focus:outline-none cursor-pointer';
+            regSel.onchange = function () {
+                state.storeRegion = this.value;
+                state.activeBrand = null;
+                window.renderStore();
+            };
+            sortSel.parentElement.insertBefore(regSel, sortSel);
+        }
+
+        // تحديث قائمة الدول ديناميكياً حسب المنتجات الموجودة فعلاً
+        const counts = {};
+        state.products.forEach(p => {
+            const r = getProductRegion(p);
+            counts[r] = (counts[r] || 0) + 1;
+        });
+        const sortedRegions = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+        const currentVal = state.storeRegion || 'all';
+        const signature = sortedRegions.map(r => `${r}:${counts[r]}`).join('|');
+
+        if (regSel.dataset.sig !== signature) {
+            regSel.dataset.sig = signature;
+            regSel.innerHTML = `<option value="all">كل الدول (${state.products.length})</option>` +
+                sortedRegions.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(REGION_NAMES[r] || r)} (${counts[r]})</option>`).join('');
+            regSel.value = sortedRegions.includes(currentVal) ? currentVal : 'all';
+        }
+    }
+
+    // 3. كسر حاجز الـ 1000 منتج في Supabase (جلب كل آلاف المنتجات على دفعات + قراءة مخزون المورد مباشرة)
+    async function fetchAllActiveProducts() {
+        const all = [];
+        const pageSize = 1000;
+        let from = 0;
+        while (true) {
+            const { data, error } = await sb
+                .from('products')
+                .select('*')
+                .eq('is_active', true)
+                .order('id', { ascending: false })
+                .range(from, from + pageSize - 1);
+            if (error) throw error;
+            if (!data || data.length === 0) break;
+            all.push(...data);
+            if (data.length < pageSize) break;
+            from += pageSize;
+        }
+        return all;
+    }
+
+    window.loadStoreData = async function loadStoreData() {
+        try {
+            const [rulesRes, allProds, stockRpc] = await Promise.all([
+                sb.from('pricing_rules').select('*'),
+                fetchAllActiveProducts(),
+                sb.rpc('get_products_stock')
+            ]);
+
+            if (!rulesRes.error && rulesRes.data?.length) {
+                const map = { ...DEFAULT_PRICING_RULES };
+                rulesRes.data.forEach(r => { map[r.category] = r; });
+                state.pricingRules = map;
+            }
+            state.products = allProds || [];
+
+            const sMap = {};
+            if (!stockRpc.error && Array.isArray(stockRpc.data)) {
+                stockRpc.data.forEach(row => { sMap[row.product_id] = Number(row.available_count || 0); });
+                updateSecurityBadge(true);
+            } else {
+                updateSecurityBadge(false);
+            }
+
+            // ضمان قراءة مخزون منتجات FazerCards مباشرة حتى لو تجاوز المتجر 1000 منتج
+            state.products.forEach(p => {
+                if (p.supplier === 'fazercards') {
+                    const supStock = Number(p.supplier_stock ?? 0);
+                    sMap[p.id] = Math.max(Number(sMap[p.id] || 0), supStock);
+                }
+            });
+
+            state.stockMap = sMap;
+            window.renderStore();
+            renderPlansTab();
+        } catch (err) {
+            console.error(err);
+            showToast('تعذر تحميل المنتجات', 'error');
+        }
+    };
+
+    // 4. ربط فلتر الدول داخل renderStore بدون التأثير على المجلدات أو الترتيب من الأرخص للأغلى
+    const _prevRenderStoreGlobal = window.renderStore;
+    window.renderStore = function renderStore() {
+        ensureGlobalRegionSelect();
+        const reg = state.storeRegion || 'all';
+        if (reg === 'all') return _prevRenderStoreGlobal();
+
+        const backup = state.products;
+        state.products = backup.filter(p => getProductRegion(p) === reg);
+        try {
+            _prevRenderStoreGlobal();
+        } finally {
+            state.products = backup;
+        }
+    };
+
+    // 5. زر سحب الكتالوج العالمي الكامل (يمر على بطاقات الهدايا + شحن الألعاب + مفاتيح الألعاب بضغطة واحدة)
+    function injectGlobalCatalogButton() {
+        const singleBtn = document.getElementById('fz-sync-all-btn');
+        if (!singleBtn || document.getElementById('fz-sync-world-btn')) return;
+
+        const worldBtn = document.createElement('button');
+        worldBtn.id = 'fz-sync-world-btn';
+        worldBtn.type = 'button';
+        worldBtn.onclick = () => window.fzSyncEntireCatalog();
+        worldBtn.className = 'px-4 py-2 rounded-xl border border-emeraldAccent/45 bg-emeraldAccent/15 hover:bg-emeraldAccent hover:text-obsidian text-emeraldAccent text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5';
+        worldBtn.innerHTML = `${icon('sync', 'w-3.5 h-3.5')}<span>سحب الكتالوج الكامل (كل الأقسام والدول)</span>`;
+        singleBtn.parentNode.insertBefore(worldBtn, singleBtn);
+    }
+
+    const _prevFzInitGlobal = window.fzInitSupplierTab;
+    window.fzInitSupplierTab = async function fzInitSupplierTab() {
+        if (typeof _prevFzInitGlobal === 'function') await _prevFzInitGlobal();
+        injectGlobalCatalogButton();
+    };
+
+    window.fzSyncEntireCatalog = async function fzSyncEntireCatalog() {
+        if (state.fzBulkRunning) return;
+
+        const targetCategory = document.getElementById('fz-target-cat')?.value || 'games_cards';
+        const rate = Number(document.getElementById('fz-rate-input')?.value || state.fz.rate || 3.76);
+
+        if (!confirm(`سيتم سحب وتحديث جميع منتجات FazerCards لكل الدول عبر التبويبات الثلاثة (بطاقات الهدايا + شحن الألعاب + مفاتيح الألعاب) داخل قسم (${targetCategory}) بسعر صرف ${rate} ر.س.\nأبقِ الشاشة مفتوحة أثناء السحب، ويمكنك الإيقاف في أي لحظة. هل نبدأ؟`)) {
+            return;
+        }
+
+        state.fzBulkRunning = true;
+        state.fzBulkStop = false;
+
+        const worldBtn = document.getElementById('fz-sync-world-btn');
+        const singleBtn = document.getElementById('fz-sync-all-btn');
+        const stopBtn = document.getElementById('fz-sync-stop-btn');
+        const progWrap = document.getElementById('fz-bulk-prog-wrap');
+        const progLabel = document.getElementById('fz-bulk-prog-label');
+        const progPct = document.getElementById('fz-bulk-prog-pct');
+        const progFill = document.getElementById('fz-bulk-prog-fill');
+
+        setButtonLoading(worldBtn, true, 'جاري سحب العالم...');
+        if (singleBtn) singleBtn.disabled = true;
+        stopBtn?.classList.remove('hidden');
+        progWrap?.classList.remove('hidden');
+
+        const kinds = [
+            { key: 'gift_card', label: 'بطاقات الهدايا' },
+            { key: 'topup', label: 'شحن الألعاب (ID)' },
+            { key: 'game_key', label: 'مفاتيح الألعاب' }
+        ];
+
+        let totalCategories = 0;
+        let doneCategories = 0;
+        let totalProductsSynced = 0;
+        let skipped = 0;
+
+        try {
+            // الخطوة أ: جمع كل الأقسام من التبويبات الثلاثة
+            const queue = [];
+            for (const k of kinds) {
+                if (state.fzBulkStop) break;
+                if (progLabel) progLabel.textContent = `جاري حصر أقسام: ${k.label}...`;
+                let cursor = null;
+                let hasMore = true;
+                let page = 0;
+                while (hasMore && page < 40 && !state.fzBulkStop) {
+                    const payload = { action: 'list_categories', kind: k.key };
+                    if (cursor) payload.cursor = cursor;
+                    const res = await fzCallSync(payload);
+                    const items = res.items || [];
+                    items.forEach(it => queue.push({ kind: k.key, kindLabel: k.label, item: it }));
+                    cursor = res.meta?.next_cursor || null;
+                    hasMore = Boolean(res.meta?.has_more && cursor);
+                    page++;
+                }
+            }
+
+            totalCategories = queue.length;
+            if (!totalCategories) {
+                fzSetStatus('لم يتم العثور على أقسام للسحب.', 'err');
+            } else {
+                // الخطوة ب: سحب كل قسم بالتتابع
+                for (const job of queue) {
+                    if (state.fzBulkStop) break;
+                    if (progLabel) {
+                        progLabel.textContent = `[${job.kindLabel}] (${doneCategories + 1}/${totalCategories}): ${job.item.name} • إجمالي المنتجات: ${totalProductsSynced}`;
+                    }
+                    try {
+                        const res = await fzCallSync({
+                            action: 'sync_category',
+                            kind: job.kind,
+                            category_id: job.item.id,
+                            target_category: targetCategory,
+                            usd_to_sar: rate
+                        });
+                        totalProductsSynced += Number(res.synced || 0);
+                    } catch (e) {
+                        skipped++;
+                        console.warn('World sync skip:', job.kind, job.item.id, e?.message);
+                    }
+                    doneCategories++;
+                    const pct = Math.round((doneCategories / totalCategories) * 100);
+                    if (progPct) progPct.textContent = `${pct}%`;
+                    if (progFill) progFill.style.width = `${pct}%`;
+                    await new Promise(r => setTimeout(r, 180));
+                }
+
+                const summary = state.fzBulkStop
+                    ? `تم الإيقاف عند ${doneCategories}/${totalCategories} قسم — إجمالي المنتجات المسحوبة: ${totalProductsSynced}.`
+                    : `اكتمل سحب الكتالوج العالمي الكامل: ${doneCategories} قسم، بإجمالي ${totalProductsSynced} منتج${skipped ? ` (تم تجاوز ${skipped} قسم فارغ)` : ''}.`;
+                if (progLabel) progLabel.textContent = summary;
+                fzSetStatus(summary, 'ok');
+                showToast(`تم سحب ${totalProductsSynced} منتج بنجاح`, 'success');
+                await refreshAllData(true);
+            }
+        } catch (err) {
+            fzSetStatus(err?.message || 'حدث خطأ أثناء السحب الشامل', 'err');
+        } finally {
+            state.fzBulkRunning = false;
+            setButtonLoading(worldBtn, false, 'سحب الكتالوج الكامل (كل الأقسام والدول)');
+            if (singleBtn) singleBtn.disabled = false;
+            stopBtn?.classList.add('hidden');
+        }
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            applyGlobalBrandingCopy();
+            injectGlobalCatalogButton();
+            ensureGlobalRegionSelect();
+        });
+    } else {
+        applyGlobalBrandingCopy();
+        injectGlobalCatalogButton();
+        ensureGlobalRegionSelect();
+    }
+})();
+</script>
+<!-- ================== END SERV GLOBAL CATALOG PATCH ================== -->
 </body>
 </html>
