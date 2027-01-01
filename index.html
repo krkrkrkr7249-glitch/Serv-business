@@ -3687,5 +3687,634 @@
     }
 </script>
 <!-- ================== END FAZERCARDS FULL-SEARCH PATCH ================== -->
+<!-- ==================== SERV SUPER UPGRADE: BULK SYNC + FOLDERS + CHEAPEST SORT + PLAYER ID VERIFY ==================== -->
+<script>
+(function () {
+    // حالة التنقل بين الأقسام والمجلدات
+    state.activeBrand = null;
+    state.storeKind = 'all';
+    state.fzBulkRunning = false;
+    state.fzBulkStop = false;
+
+    const KIND_LABELS = {
+        all: 'الكل',
+        gift_card: 'بطاقات الهدايا',
+        topup: 'شحن الألعاب (ID)',
+        game_key: 'مفاتيح الألعاب',
+        subscriptions: 'الاشتراكات'
+    };
+
+    function getProductKind(p) {
+        if (p.category === 'subscriptions') return 'subscriptions';
+        if (p.supplier_meta && p.supplier_meta.kind) return p.supplier_meta.kind;
+        if (/pubg|ببجي|شدات|free\s?fire|فري فاير|mobile legends|genshin|topup|شحن/i.test(p.name || '')) return 'topup';
+        return 'gift_card';
+    }
+
+    function getProductBrand(p) {
+        const raw = String(p.name || '').trim();
+        if (raw.includes(' - ')) return raw.split(' - ')[0].trim();
+        if (raw.includes(' — ')) return raw.split(' — ')[0].trim();
+        return p.category === 'subscriptions' ? 'الاشتراكات والتطبيقات' : (raw || 'منتجات أخرى');
+    }
+
+    function getPackageTitle(p, brand) {
+        const raw = String(p.name || '').trim();
+        if (raw.startsWith(brand + ' - ')) return raw.slice(brand.length + 3).trim();
+        if (raw.startsWith(brand + ' — ')) return raw.slice(brand.length + 3).trim();
+        return raw;
+    }
+
+    function isTopupProduct(p) {
+        return getProductKind(p) === 'topup';
+    }
+
+    function getTopupFields(p) {
+        const metaFields = p?.supplier_meta?.fields;
+        if (Array.isArray(metaFields) && metaFields.length > 0) return metaFields;
+        if (isTopupProduct(p)) {
+            return [{ key: 'player_id', label: 'معرّف اللاعب (Player ID)', type: 'text' }];
+        }
+        return [];
+    }
+
+    function formatCustomerFieldsHtml(cf) {
+        if (!cf || typeof cf !== 'object' || Object.keys(cf).length === 0) return '';
+        const labelMap = {
+            player_id: 'معرّف اللاعب (ID)',
+            uid: 'معرّف الحساب (UID)',
+            user_id: 'معرّف المستخدم (ID)',
+            account_id: 'رقم الحساب',
+            zone_id: 'السيرفر (Zone)',
+            server_id: 'السيرفر',
+            server: 'السيرفر'
+        };
+        const rows = Object.entries(cf)
+            .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '')
+            .map(([k, v]) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gold/12 border border-gold/25 text-[11px] text-goldLight"><span class="text-sage">${escapeHtml(labelMap[k] || k)}:</span><strong dir="ltr" class="font-monoCode text-ink">${escapeHtml(v)}</strong></span>`);
+        return rows.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-1.5">${rows.join('')}</div>` : '';
+    }
+
+    // ----------------------------------------------------------
+    // 1. ترقية شريط الأقسام والترتيب في المتجر (الأرخص للأغلى افتراضياً)
+    // ----------------------------------------------------------
+    function upgradeStoreControls() {
+        const sortSel = document.getElementById('store-sort');
+        if (sortSel) {
+            sortSel.innerHTML = `
+                <option value="price_asc">الأرخص للأغلى</option>
+                <option value="price_desc">الأغلى للأرخص</option>
+                <option value="alpha">أبجدي (A–Z)</option>
+            `;
+            sortSel.value = 'price_asc';
+        }
+
+        const pillContainer = document.querySelector('#tab-store .cat-pill')?.parentElement;
+        if (pillContainer && !pillContainer.dataset.upgradedV3) {
+            pillContainer.dataset.upgradedV3 = '1';
+            pillContainer.innerHTML = `
+                <button onclick="setStoreCategory('all')" data-cat="all" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold text-obsidian transition cursor-pointer">الكل</button>
+                <button onclick="setStoreCategory('gift_card')" data-cat="gift_card" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:text-ink transition cursor-pointer flex items-center gap-1.5">${icon('gamepad', 'w-3.5 h-3.5')}<span>بطاقات الهدايا</span></button>
+                <button onclick="setStoreCategory('topup')" data-cat="topup" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:text-ink transition cursor-pointer flex items-center gap-1.5">${icon('zap', 'w-3.5 h-3.5')}<span>شحن الألعاب (ID)</span></button>
+                <button onclick="setStoreCategory('game_key')" data-cat="game_key" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:text-ink transition cursor-pointer flex items-center gap-1.5">${icon('store', 'w-3.5 h-3.5')}<span>مفاتيح الألعاب</span></button>
+                <button onclick="setStoreCategory('subscriptions')" data-cat="subscriptions" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:text-ink transition cursor-pointer flex items-center gap-1.5">${icon('layers', 'w-3.5 h-3.5')}<span>الاشتراكات</span></button>
+            `;
+        }
+    }
+
+    window.setStoreCategory = function setStoreCategory(cat) {
+        state.storeKind = cat;
+        state.selectedCategory = cat;
+        state.activeBrand = null;
+        document.querySelectorAll('.cat-pill').forEach(btn => {
+            const active = btn.getAttribute('data-cat') === cat;
+            btn.className = active
+                ? 'cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold text-obsidian transition cursor-pointer flex items-center gap-1.5'
+                : 'cat-pill shrink-0 px-3.5 py-1.5 rounded-lg text-xs bg-obsidian text-sage border border-gold/15 hover:text-ink transition cursor-pointer flex items-center gap-1.5';
+        });
+        window.renderStore();
+    };
+
+    window.openStoreBrand = function openStoreBrand(brandName) {
+        state.activeBrand = brandName;
+        window.renderStore();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.backToStoreBrands = function backToStoreBrands() {
+        state.activeBrand = null;
+        window.renderStore();
+    };
+
+    function renderProductCard(p, plan, insideBrand) {
+        const price = computePrice(p, plan);
+        const vipPrice = computePrice(p, 'vip');
+        const kind = getProductKind(p);
+        const isTopup = kind === 'topup';
+        const isInstant = p.delivery_type === 'instant';
+        const stock = state.stockMap[p.id] ?? 0;
+        const outOfStock = isInstant && stock === 0;
+        const isFav = state.favorites.includes(p.id);
+        const displayPrice = state.hideBalance ? '•••' : price.toFixed(2);
+        const displayVip = state.hideBalance ? '•••' : vipPrice.toFixed(2);
+        const title = insideBrand ? getPackageTitle(p, state.activeBrand) : p.name;
+
+        return `
+            <div class="p-4 sm:p-5 rounded-2xl lux-card flex flex-col justify-between gap-4">
+                <div>
+                    <div class="flex items-center justify-between gap-2 text-[10px] mb-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-obsidian text-sage border border-gold/12 inline-flex items-center gap-1">
+                            ${icon(isTopup ? 'zap' : (kind === 'subscriptions' ? 'layers' : 'gamepad'), 'w-3 h-3 text-gold')}
+                            <span>${KIND_LABELS[kind] || 'البطاقات والألعاب'}</span>
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            ${isTopup ? `
+                                <span class="px-2 py-0.5 rounded-md bg-emeraldAccent/12 text-emeraldAccent border border-emeraldAccent/25 inline-flex items-center gap-1">
+                                    ${icon('zap', 'w-3 h-3')}<span>شحن مباشر بالآيدي</span>
+                                </span>
+                            ` : isInstant ? `
+                                <span class="px-2 py-0.5 rounded-md ${outOfStock ? 'bg-red-500/10 text-red-400 border border-red-400/25' : 'bg-emeraldAccent/12 text-emeraldAccent border border-emeraldAccent/25'} inline-flex items-center gap-1 tabular-nums">
+                                    ${icon('zap', 'w-3 h-3')}<span>${outOfStock ? 'نفد المخزون' : `فوري (${stock})`}</span>
+                                </span>
+                            ` : `
+                                <span class="px-2 py-0.5 rounded-md bg-obsidian text-sage border border-gold/12 inline-flex items-center gap-1">
+                                    ${icon('clock', 'w-3 h-3 text-goldLight')}<span>تنفيذ سريع</span>
+                                </span>
+                            `}
+                            <button type="button" onclick="toggleFavorite(${p.id})" title="تثبيت في المفضلة" class="w-6 h-6 rounded-lg bg-obsidian border border-gold/15 flex items-center justify-center cursor-pointer ${isFav ? 'text-goldBright' : 'text-sage hover:text-goldLight'}">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 mb-3">
+                        ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="" loading="lazy" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover border border-gold/20 shrink-0 bg-obsidian">` : ''}
+                        <div class="min-w-0 flex-1">
+                            <h3 class="text-sm sm:text-base font-bold text-ink leading-snug">${escapeHtml(title)}</h3>
+                            ${insideBrand ? `<div class="text-[11px] text-sage truncate mt-0.5">${escapeHtml(state.activeBrand)}</div>` : ''}
+                            ${p.description ? `<p class="text-xs text-sage leading-relaxed mt-1 line-clamp-2">${escapeHtml(p.description)}</p>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-obsidian/90 border border-gold/12 tabular-nums">
+                        <div class="flex items-baseline justify-between">
+                            <span class="text-[11px] text-sage">سعر الجملة</span>
+                            <span class="text-lg font-bold text-goldBright">${displayPrice} <span class="text-[10px] font-normal text-sage">ر.س</span></span>
+                        </div>
+                        ${plan !== 'vip' && price > vipPrice ? `
+                            <div class="flex items-center justify-between text-[10px] text-emeraldAccent mt-1.5 pt-1.5 border-t border-gold/10">
+                                <span>سعر VIP: ${displayVip} ر.س</span>
+                                <span class="text-goldLight font-semibold">وفّر ${(price - vipPrice).toFixed(2)} ر.س</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+                <button onclick="openPurchaseModal(${p.id})" ${outOfStock ? 'disabled' : ''} class="w-full py-2.5 rounded-xl text-xs font-bold transition cursor-pointer btn-tactile ${
+                    outOfStock ? 'bg-obsidian text-sage border border-gold/10 cursor-not-allowed' : 'btn-gold'
+                }">
+                    ${outOfStock ? 'غير متوفر حالياً' : (isTopup ? 'شحن الآن بالآيدي' : 'شراء الآن')}
+                </button>
+            </div>
+        `;
+    }
+
+    window.renderStore = function renderStore() {
+        upgradeStoreControls();
+        const grid = document.getElementById('store-grid');
+        if (!grid) return;
+
+        const q = (document.getElementById('store-search')?.value || '').trim().toLowerCase();
+        const sortBy = document.getElementById('store-sort')?.value || 'price_asc';
+        const plan = state.merchant?.plan || 'free';
+        const kindFilter = state.storeKind || 'all';
+
+        let list = state.products.filter(p => {
+            const pKind = getProductKind(p);
+            const mKind = kindFilter === 'all' || pKind === kindFilter;
+            const mQ = !q || (p.name || '').toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
+            const mFav = !state.onlyFavs || state.favorites.includes(p.id);
+            const isInstant = p.delivery_type === 'instant';
+            const stock = state.stockMap[p.id] ?? 0;
+            const mStock = !state.onlyInStock || !isInstant || stock > 0;
+            return mKind && mQ && mFav && mStock;
+        });
+
+        if (list.length === 0) {
+            grid.innerHTML = `<div class="col-span-full p-10 rounded-3xl lux-card text-center text-xs text-sage">لا توجد منتجات متوفرة مطابقة لخيارات التصفية الحالية.</div>`;
+            return;
+        }
+
+        // دالة ترتيب المنتجات (افتراضياً من الأرخص للأغلى)
+        const sortProducts = (arr) => [...arr].sort((a, b) => {
+            if (sortBy === 'price_desc') return computePrice(b, plan) - computePrice(a, plan);
+            if (sortBy === 'alpha') return String(a.name || '').localeCompare(String(b.name || ''), 'en');
+            return computePrice(a, plan) - computePrice(b, plan);
+        });
+
+        // وضع المجلدات (عند عدم وجود بحث نصي أو تصفية مفضلة، ولم يُفتح مجلد بعد)
+        if (!q && !state.onlyFavs && !state.activeBrand) {
+            const map = new Map();
+            list.forEach(p => {
+                const brand = getProductBrand(p);
+                if (!map.has(brand)) {
+                    map.set(brand, {
+                        brand,
+                        kind: getProductKind(p),
+                        image: p.image_url || '',
+                        items: []
+                    });
+                }
+                const g = map.get(brand);
+                if (!g.image && p.image_url) g.image = p.image_url;
+                g.items.push(p);
+            });
+
+            let groups = Array.from(map.values()).map(g => {
+                g.items.sort((a, b) => computePrice(a, plan) - computePrice(b, plan));
+                g.minPrice = computePrice(g.items[0], plan);
+                g.maxPrice = computePrice(g.items[g.items.length - 1], plan);
+                return g;
+            });
+
+            if (sortBy === 'price_desc') groups.sort((a, b) => b.minPrice - a.minPrice);
+            else if (sortBy === 'alpha') groups.sort((a, b) => a.brand.localeCompare(b.brand, 'en'));
+            else groups.sort((a, b) => a.minPrice - b.minPrice);
+
+            grid.innerHTML = groups.map(g => `
+                <button type="button" data-brand="${escapeHtml(g.brand)}" onclick="openStoreBrand(this.dataset.brand)" class="p-4 sm:p-5 rounded-2xl lux-card text-right flex flex-col justify-between gap-4 cursor-pointer btn-tactile group">
+                    <div class="flex items-center gap-3.5 w-full">
+                        ${g.image
+                            ? `<img src="${escapeHtml(g.image)}" alt="" loading="lazy" onerror="this.style.display='none'" class="w-14 h-14 rounded-2xl object-cover border border-gold/25 shrink-0 bg-obsidian">`
+                            : `<div class="w-14 h-14 rounded-2xl bg-obsidian border border-gold/20 flex items-center justify-center text-goldLight shrink-0">${icon(g.kind === 'topup' ? 'zap' : 'gamepad', 'w-6 h-6')}</div>`
+                        }
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-block text-[10px] px-2 py-0.5 rounded-md bg-gold/12 text-goldLight border border-gold/20 mb-1">${KIND_LABELS[g.kind] || 'البطاقات والألعاب'}</span>
+                            <h3 class="text-sm sm:text-base font-bold text-ink truncate" title="${escapeHtml(g.brand)}">${escapeHtml(g.brand)}</h3>
+                            <div class="text-[11px] text-sage mt-0.5 tabular-nums">${g.items.length} ${g.items.length === 1 ? 'فئة متاحة' : 'فئات مرتبة بالسعر'}</div>
+                        </div>
+                    </div>
+                    <div class="w-full pt-3 border-t border-gold/12 flex items-center justify-between gap-2 text-xs tabular-nums">
+                        <div>
+                            <span class="text-sage text-[11px]">تبدأ من </span>
+                            <strong class="text-goldBright text-sm">${state.hideBalance ? '•••' : g.minPrice.toFixed(2)} ر.س</strong>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-xl bg-gold/14 border border-gold/30 text-goldLight font-bold inline-flex items-center gap-1">
+                            <span>عرض الفئات</span>
+                            ${icon('chevronLeft', 'w-3.5 h-3.5')}
+                        </span>
+                    </div>
+                </button>
+            `).join('');
+            return;
+        }
+
+        // وضع عرض الفئات داخل مجلد محدد (أو نتائج البحث المباشر) مرتبة من الأرخص للأغلى
+        let visibleProducts = state.activeBrand && !q && !state.onlyFavs
+            ? list.filter(p => getProductBrand(p) === state.activeBrand)
+            : list;
+
+        if (state.activeBrand && visibleProducts.length === 0) {
+            state.activeBrand = null;
+            window.renderStore();
+            return;
+        }
+
+        visibleProducts = sortProducts(visibleProducts);
+
+        const brandHeaderHtml = state.activeBrand && !q && !state.onlyFavs ? `
+            <div class="col-span-full p-4 rounded-2xl lux-elevated flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button type="button" onclick="backToStoreBrands()" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold/30 hover:border-gold text-xs font-bold text-goldLight inline-flex items-center gap-1.5 cursor-pointer btn-tactile">
+                        <span>← الأقسام</span>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 class="text-sm sm:text-base font-bold text-ink truncate">${escapeHtml(state.activeBrand)}</h2>
+                        <div class="text-[11px] text-sage">${visibleProducts.length} فئة — مرتبة من الأرخص للأغلى</div>
+                    </div>
+                </div>
+            </div>
+        ` : '';
+
+        grid.innerHTML = brandHeaderHtml + visibleProducts.map(p => renderProductCard(p, plan, Boolean(state.activeBrand && !q && !state.onlyFavs))).join('');
+    };
+
+    // ----------------------------------------------------------
+    // 2. سحب جميع المنتجات دفعة واحدة من FazerCards (Bulk Sync)
+    // ----------------------------------------------------------
+    function ensureBulkSyncBar() {
+        const statusEl = document.getElementById('fz-status');
+        if (!statusEl || document.getElementById('fz-bulk-bar')) return;
+
+        const bar = document.createElement('div');
+        bar.id = 'fz-bulk-bar';
+        bar.className = 'p-3.5 rounded-2xl bg-obsidian/80 border border-gold/20 space-y-2.5';
+        bar.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs text-sage">اختصر الوقت واسحب كل الأقسام الظاهرة في التبويب الحالي دفعة واحدة:</div>
+                <div class="flex items-center gap-2">
+                    <button id="fz-sync-all-btn" type="button" onclick="fzSyncAllVisible()" class="px-4 py-2 rounded-xl btn-gold text-xs cursor-pointer inline-flex items-center gap-1.5">
+                        ${icon('download', 'w-3.5 h-3.5')}<span>سحب الكل دفعة واحدة</span>
+                    </button>
+                    <button id="fz-sync-stop-btn" type="button" onclick="fzStopBulkSync()" class="hidden px-3.5 py-2 rounded-xl border border-red-400/40 bg-red-500/15 text-red-400 text-xs font-bold cursor-pointer">إيقاف</button>
+                </div>
+            </div>
+            <div id="fz-bulk-prog-wrap" class="hidden space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] tabular-nums">
+                    <span id="fz-bulk-prog-label" class="text-goldLight font-semibold">جاري التحضير...</span>
+                    <span id="fz-bulk-prog-pct" class="font-monoCode text-emeraldAccent">0%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-emeraldDeep overflow-hidden border border-gold/15">
+                    <div id="fz-bulk-prog-fill" class="h-full bg-gold transition-all duration-300" style="width:0%"></div>
+                </div>
+            </div>
+        `;
+        statusEl.parentNode.insertBefore(bar, statusEl);
+    }
+
+    const _prevFzInit = window.fzInitSupplierTab;
+    window.fzInitSupplierTab = async function fzInitSupplierTab() {
+        ensureBulkSyncBar();
+        if (typeof _prevFzInit === 'function') await _prevFzInit();
+        const sel = document.getElementById('fz-target-cat');
+        if (sel && Array.from(sel.options).some(o => o.value === 'games_cards')) {
+            sel.value = 'games_cards';
+        }
+    };
+
+    window.fzStopBulkSync = function fzStopBulkSync() {
+        state.fzBulkStop = true;
+        showToast('جاري إيقاف السحب الجماعي بعد القسم الحالي...', 'info');
+    };
+
+    window.fzSyncAllVisible = async function fzSyncAllVisible() {
+        if (state.fzBulkRunning) return;
+        ensureBulkSyncBar();
+
+        if (!state.fz.items.length && typeof window.fzLoadCategories === 'function') {
+            await window.fzLoadCategories(true);
+        }
+
+        const q = (document.getElementById('fz-search')?.value || '').trim().toLowerCase();
+        const targets = !q
+            ? state.fz.items
+            : state.fz.items.filter(it => `${it.name} ${it.region || ''} ${it.platform || ''} ${it.id}`.toLowerCase().includes(q));
+
+        if (!targets.length) {
+            return fzSetStatus('لا توجد أقسام جاهزة للسحب — اضغط «جلب الأقسام» أولاً.', 'err');
+        }
+
+        const targetCategory = document.getElementById('fz-target-cat')?.value || 'games_cards';
+        const rate = Number(document.getElementById('fz-rate-input')?.value || state.fz.rate || 3.82);
+
+        if (targets.length > 10 && !confirm(`سيتم سحب وتحديث ${targets.length} قسم تلقائياً داخل قسم (${targetCategory}) بسعر صرف ${rate} ر.س. هل تريد البدء؟`)) {
+            return;
+        }
+
+        state.fzBulkRunning = true;
+        state.fzBulkStop = false;
+
+        const btn = document.getElementById('fz-sync-all-btn');
+        const stopBtn = document.getElementById('fz-sync-stop-btn');
+        const progWrap = document.getElementById('fz-bulk-prog-wrap');
+        const progLabel = document.getElementById('fz-bulk-prog-label');
+        const progPct = document.getElementById('fz-bulk-prog-pct');
+        const progFill = document.getElementById('fz-bulk-prog-fill');
+
+        setButtonLoading(btn, true, 'جاري السحب...');
+        stopBtn?.classList.remove('hidden');
+        progWrap?.classList.remove('hidden');
+
+        let done = 0;
+        let totalSynced = 0;
+        let failed = 0;
+
+        for (const it of targets) {
+            if (state.fzBulkStop) break;
+            if (progLabel) progLabel.textContent = `جاري سحب (${done + 1} / ${targets.length}): ${it.name}`;
+            try {
+                const res = await fzCallSync({
+                    action: 'sync_category',
+                    kind: state.fz.kind,
+                    category_id: it.id,
+                    target_category: targetCategory,
+                    usd_to_sar: rate
+                });
+                totalSynced += Number(res.synced || 0);
+            } catch (e) {
+                failed++;
+                console.warn('Bulk sync skipped:', it.id, e?.message);
+            }
+            done++;
+            const pct = Math.round((done / targets.length) * 100);
+            if (progPct) progPct.textContent = `${pct}%`;
+            if (progFill) progFill.style.width = `${pct}%`;
+            await new Promise(r => setTimeout(r, 220));
+        }
+
+        state.fzBulkRunning = false;
+        setButtonLoading(btn, false, 'سحب الكل دفعة واحدة');
+        stopBtn?.classList.add('hidden');
+
+        const summary = state.fzBulkStop
+            ? `تم الإيقاف بعد سحب ${done} قسم (إجمالي ${totalSynced} منتج).`
+            : `اكتمل السحب الجماعي: ${done} قسم، تم استيراد وتحديث ${totalSynced} منتج${failed ? ` (تجاوز ${failed} قسم فارغ/خطأ)` : ''}.`;
+        if (progLabel) progLabel.textContent = summary;
+        fzSetStatus(summary, 'ok');
+        showToast(`تم سحب ${totalSynced} منتج بنجاح`, 'success');
+        await refreshAllData(true);
+    };
+
+    // ----------------------------------------------------------
+    // 3. نافذة الطلب مع خانة Player ID + فحص اسم اللاعب قبل الدفع
+    // ----------------------------------------------------------
+    window.openPurchaseModal = function openPurchaseModal(productId) {
+        const p = state.products.find(x => x.id === productId);
+        if (!p || !state.merchant) return;
+        const price = computePrice(p, state.merchant.plan || 'free');
+        const bal = Number(state.merchant.wallet_balance || 0);
+        const rem = Number((bal - price).toFixed(2));
+        const enough = bal >= price;
+        const isFazer = p.supplier === 'fazercards';
+        const topupFields = getTopupFields(p);
+        const canValidate = Boolean(isFazer && p.supplier_meta?.kind === 'topup' && p.supplier_meta?.category_id);
+
+        document.getElementById('pm-product-name').textContent = p.name;
+        document.getElementById('pm-delivery-badge').innerHTML = topupFields.length
+            ? `${icon('zap', 'w-3.5 h-3.5 text-emeraldAccent')}<span>شحن مباشر للحساب بالآيدي (Player ID)</span>`
+            : ((p.delivery_type === 'instant' || isFazer)
+                ? `${icon('zap', 'w-3.5 h-3.5 text-emeraldAccent')}<span>تسليم فوري تلقائي</span>`
+                : `${icon('clock', 'w-3.5 h-3.5 text-goldLight')}<span>تنفيذ سريع عبر الإدارة</span>`);
+        document.getElementById('pm-unit-price').textContent = `${price.toFixed(2)} ر.س`;
+        document.getElementById('pm-current-balance').textContent = `${bal.toFixed(2)} ر.س`;
+
+        const remEl = document.getElementById('pm-remaining-balance');
+        remEl.textContent = enough ? `${rem.toFixed(2)} ر.س` : 'الرصيد غير كافٍ';
+        remEl.className = enough ? 'font-bold text-emeraldAccent' : 'font-bold text-red-400';
+
+        const fieldsHtml = topupFields.length ? `
+            <div id="pm-topup-fields" class="space-y-3 p-4 rounded-2xl bg-obsidian/95 border border-gold/30">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-goldLight flex items-center gap-1.5">${icon('shield', 'w-4 h-4 text-emeraldAccent')}<span>أدخل بيانات الحساب للشحن</span></span>
+                    ${canValidate ? `<button id="pm-validate-btn" type="button" onclick="validateTopupPlayerId(${p.id})" class="px-2.5 py-1 rounded-lg border border-emeraldAccent/40 bg-emeraldAccent/12 text-emeraldAccent text-[11px] font-bold cursor-pointer">تحقق من الاسم</button>` : ''}
+                </div>
+                ${topupFields.map(f => {
+                    const key = escapeHtml(f.key || f.code || 'player_id');
+                    const label = escapeHtml(f.label || f.name || 'معرّف اللاعب (Player ID)');
+                    if (f.type === 'select' && Array.isArray(f.options) && f.options.length) {
+                        return `
+                            <div>
+                                <label class="block text-[11px] text-sage mb-1">${label}</label>
+                                <select data-topup-key="${key}" class="pm-topup-input w-full px-3 py-2.5 rounded-xl bg-emeraldDeep border border-gold/25 text-xs text-ink focus:border-gold focus:outline-none">
+                                    ${f.options.map(opt => {
+                                        const val = typeof opt === 'object' ? (opt.value ?? opt.id ?? opt.name) : opt;
+                                        const txt = typeof opt === 'object' ? (opt.label ?? opt.name ?? val) : opt;
+                                        return `<option value="${escapeHtml(val)}">${escapeHtml(txt)}</option>`;
+                                    }).join('')}
+                                </select>
+                            </div>`;
+                    }
+                    return `
+                        <div>
+                            <label class="block text-[11px] text-sage mb-1">${label}</label>
+                            <input type="text" dir="ltr" data-topup-key="${key}" required placeholder="مثال: 5123456789" class="pm-topup-input w-full px-3.5 py-2.5 rounded-xl bg-emeraldDeep border border-gold/25 text-sm text-ink font-monoCode text-left focus:border-gold focus:outline-none">
+                        </div>`;
+                }).join('')}
+                <div id="pm-validate-result" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
+                <div class="text-[10.5px] text-sage leading-relaxed">يُحفظ الآيدي في الفاتورة وسجل الطلبات، وإذا تعذّر الشحن يرجع رصيدك تلقائياً في نفس الثانية.</div>
+            </div>
+        ` : '';
+
+        document.getElementById('pm-actions').innerHTML = enough ? `
+            ${fieldsHtml}
+            <button id="pm-confirm-btn" onclick="executeSecurePurchase(${p.id})" class="w-full py-3.5 rounded-xl btn-gold text-xs cursor-pointer flex items-center justify-center gap-2">
+                <span>${topupFields.length ? `تأكيد الشحن وخصم ${price.toFixed(2)} ر.س` : `تأكيد الشراء وخصم ${price.toFixed(2)} ر.س`}</span>
+            </button>
+            <button onclick="closeModal('purchase-modal')" class="w-full py-2.5 rounded-xl text-xs text-sage hover:text-ink cursor-pointer">إلغاء</button>
+        ` : `
+            ${fieldsHtml}
+            <button onclick="closeModal('purchase-modal'); switchDashTab('wallet');" class="w-full py-3.5 rounded-xl btn-gold text-xs cursor-pointer">الرصيد غير كافٍ — شحن المحفظة الآن</button>
+            <button onclick="closeModal('purchase-modal')" class="w-full py-2.5 rounded-xl text-xs text-sage hover:text-ink cursor-pointer">إغلاق</button>
+        `;
+        document.getElementById('purchase-modal').classList.remove('hidden');
+    };
+
+    window.validateTopupPlayerId = async function validateTopupPlayerId(productId) {
+        const p = state.products.find(x => x.id === productId);
+        const btn = document.getElementById('pm-validate-btn');
+        const resBox = document.getElementById('pm-validate-result');
+        if (!p || !resBox) return;
+
+        const fields = {};
+        const inputs = document.querySelectorAll('.pm-topup-input');
+        for (const inp of inputs) {
+            const k = inp.getAttribute('data-topup-key');
+            const v = (inp.value || '').trim();
+            if (!v) return showToast('أدخل رقم الآيدي أولاً للتحقق من الاسم', 'error');
+            fields[k] = v;
+        }
+
+        setButtonLoading(btn, true, 'فحص...');
+        resBox.classList.add('hidden');
+        try {
+            const { data, error } = await sb.functions.invoke('fazercards-order', {
+                body: { action: 'validate_id', category_id: p.supplier_meta?.category_id, fields }
+            });
+            if (error) throw error;
+            resBox.classList.remove('hidden');
+            if (data?.ok && data?.valid) {
+                resBox.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emeraldAccent/15 text-emeraldAccent border border-emeraldAccent/35';
+                resBox.textContent = `تم التحقق من الحساب: ${data.player_name || 'الحساب صحيح'}${data.region ? ` (${data.region})` : ''}`;
+            } else if (data?.ok && data?.valid === false) {
+                resBox.className = 'p-2.5 rounded-xl text-xs font-semibold bg-red-500/15 text-red-400 border border-red-400/35';
+                resBox.textContent = 'رقم الآيدي غير صحيح — يرجى مراجعته قبل تأكيد الشحن.';
+            } else {
+                resBox.className = 'p-2.5 rounded-xl text-xs font-medium bg-gold/12 text-goldLight border border-gold/30';
+                resBox.textContent = 'الفحص التلقائي غير متاح لهذه اللعبة، تأكد من صحة رقم الآيدي قبل التأكيد.';
+            }
+        } catch {
+            resBox.classList.remove('hidden');
+            resBox.className = 'p-2.5 rounded-xl text-xs font-medium bg-gold/12 text-goldLight border border-gold/30';
+            resBox.textContent = 'تعذر التحقق التلقائي حالياً — تأكد من صحة رقم الآيدي يدوياً قبل التأكيد.';
+        } finally {
+            setButtonLoading(btn, false, 'تحقق من الاسم');
+        }
+    };
+
+    // ----------------------------------------------------------
+    // 4. عرض الآيدي (Player ID) داخل سجل الطلبات والفاتورة الرقمية
+    // ----------------------------------------------------------
+    window.renderOrders = function renderOrders() {
+        const list = document.getElementById('orders-list');
+        if (!list) return;
+        const filtered = state.orders.filter(o => state.orderFilter === 'all' || o.status === state.orderFilter);
+        if (filtered.length === 0) {
+            list.innerHTML = `<div class="py-10 text-center text-xs text-sage">لا توجد طلبات مطابقة حالياً.</div>`;
+            return;
+        }
+        list.innerHTML = filtered.map(o => {
+            const stMap = {
+                completed: { t: 'مكتمل', i: 'checkCircle', c: 'text-emeraldAccent border-emeraldAccent/25 bg-emeraldAccent/10' },
+                pending: { t: 'قيد التجهيز', i: 'clock', c: 'text-goldLight border-gold/30 bg-gold/10' },
+                refunded: { t: 'مسترجع', i: 'xCircle', c: 'text-red-400 border-red-400/25 bg-red-500/10' }
+            };
+            const st = stMap[o.status] || stMap.pending;
+            const canReorder = state.products.some(p => p.id === o.product_id);
+            const cfHtml = formatCustomerFieldsHtml(o.customer_fields);
+            return `
+                <div class="p-4 rounded-2xl bg-obsidian/90 border border-gold/12 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-monoCode text-xs text-goldLight tabular-nums">#${o.id}</span>
+                                <span class="text-sm font-bold text-ink">${escapeHtml(o.products?.name || 'منتج')}</span>
+                                <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border ${st.c}">${icon(st.i, 'w-3 h-3')}<span>${st.t}</span></span>
+                            </div>
+                            <div class="text-[11px] text-sage tabular-nums">${Number(o.unit_price).toFixed(2)} ر.س • ${formatDate(o.created_at)}</div>
+                            ${cfHtml}
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            ${o.status === 'pending' && o.supplier === 'fazercards' ? `<button onclick="checkSupplierOrderStatus(${o.id}, this)" class="px-3 py-1.5 rounded-lg border border-emeraldAccent/35 bg-emeraldAccent/10 text-xs text-emeraldAccent inline-flex items-center gap-1 cursor-pointer">${icon('refresh', 'w-3.5 h-3.5')}<span>تحديث الحالة</span></button>` : ''}
+                            ${canReorder ? `<button onclick="openPurchaseModal(${o.product_id})" class="px-3 py-1.5 rounded-lg border border-gold/30 bg-gold/10 text-xs text-goldLight inline-flex items-center gap-1 cursor-pointer">${icon('repeat', 'w-3.5 h-3.5')}<span>إعادة الطلب</span></button>` : ''}
+                            <button onclick="openInvoiceModal(${o.id})" class="px-3 py-1.5 rounded-lg border border-gold/20 hover:border-gold text-xs text-sage hover:text-goldLight inline-flex items-center gap-1 cursor-pointer">${icon('receipt', 'w-3.5 h-3.5')}<span>الفاتورة</span></button>
+                            <button onclick="openSupportWhatsApp('مرحباً، أستفسر عن الطلب رقم #${o.id}')" class="px-3 py-1.5 rounded-lg border border-emeraldAccent/25 text-xs text-emeraldAccent inline-flex items-center gap-1 cursor-pointer">${icon('headphones', 'w-3.5 h-3.5')}<span>الدعم</span></button>
+                        </div>
+                    </div>
+                    ${o.delivered_code ? `
+                        <div class="flex items-center justify-between gap-2.5 bg-emeraldDeep px-3.5 py-2.5 rounded-xl border border-gold/20">
+                            <code dir="ltr" class="font-monoCode text-xs text-goldBright tabular-nums break-all">${escapeHtml(o.delivered_code)}</code>
+                            <button data-code="${escapeHtml(o.delivered_code)}" onclick="copyField(this.dataset.code, this, 'تم نسخ الكود')" class="shrink-0 px-3 py-1.5 rounded-lg btn-gold text-[11px] cursor-pointer inline-flex items-center gap-1">${icon('copy', 'w-3 h-3')}<span>نسخ</span></button>
+                        </div>
+                    ` : `<div class="text-xs text-sage">${o.supplier === 'fazercards' ? 'جاري المعالجة الآلية من المورد — اضغط تحديث الحالة...' : 'بانتظار التسليم من الإدارة...'}</div>`}
+                </div>
+            `;
+        }).join('');
+    };
+
+    window.openInvoiceModal = function openInvoiceModal(orderId) {
+        const o = state.orders.find(x => x.id === orderId);
+        if (!o) return;
+        const cfHtml = formatCustomerFieldsHtml(o.customer_fields);
+        document.getElementById('invoice-body').innerHTML = `
+            <div class="flex justify-between py-2 border-b border-gold/10"><span class="text-sage">رقم الفاتورة</span><span class="font-monoCode text-goldLight">#${o.id}</span></div>
+            <div class="flex justify-between py-2 border-b border-gold/10"><span class="text-sage">المتجر</span><span class="text-ink">${escapeHtml(state.merchant?.store_name || '')} (#${state.merchant?.merchant_code || ''})</span></div>
+            <div class="flex justify-between py-2 border-b border-gold/10"><span class="text-sage">المنتج</span><span class="text-ink font-semibold">${escapeHtml(o.products?.name || 'منتج')}</span></div>
+            ${cfHtml ? `<div class="py-2 border-b border-gold/10"><div class="text-sage mb-1">بيانات الحساب المشحون</div>${cfHtml}</div>` : ''}
+            <div class="flex justify-between py-2 border-b border-gold/10"><span class="text-sage">التاريخ</span><span class="text-ink">${formatDate(o.created_at)}</span></div>
+            <div class="flex justify-between py-2 border-b border-gold/10"><span class="text-sage">الإجمالي المدفوع</span><span class="text-goldBright font-bold">${Number(o.unit_price).toFixed(2)} ر.س</span></div>
+            ${o.delivered_code ? `<div class="p-3 rounded-xl bg-obsidian border border-gold/20 mt-2"><div class="text-[10px] text-sage mb-1">الكود / مرجع التنفيذ</div><code dir="ltr" class="block font-monoCode text-xs text-goldBright break-all">${escapeHtml(o.delivered_code)}</code></div>` : ''}
+        `;
+        document.getElementById('invoice-modal').classList.remove('hidden');
+    };
+
+    // تفعيل فوري بعد تحميل الصفحة
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => { upgradeStoreControls(); ensureBulkSyncBar(); });
+    } else {
+        upgradeStoreControls();
+        ensureBulkSyncBar();
+    }
+})();
+</script>
+<!-- ================== END SERV SUPER UPGRADE ================== -->
 </body>
 </html>
